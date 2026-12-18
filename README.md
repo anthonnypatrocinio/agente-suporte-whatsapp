@@ -1,10 +1,11 @@
 # Máquina de Estados de Atendimento (n8n)
 
-Workflow em **n8n** que implementa uma máquina de estados para atendimento via webhook, utilizando uma **Data table** nativa como memória persistente por telefone.
+Workflow em **n8n** que implementa uma máquina de estados para atendimento via webhook com extração de entidades via **Google Gemini**, utilizando uma **Data table** nativa como memória persistente por telefone.
 
 ## Pré-requisitos
 
 * [Docker](https://docker.com) e Docker Compose instalados.
+* Chave de API do [Google AI Studio (Gemini)](https://google.com).
 
 ## 1. Configuração e Subida do Ambiente
 
@@ -31,7 +32,7 @@ Workflow em **n8n** que implementa uma máquina de estados para atendimento via 
 
 ## 2. Criar a Data Table (Obrigatório antes de importar)
 
-O arquivo JSON do workflow referencia internamente o nome e o ID da tabela **`conversas`**. Portanto, **crie a tabela antes de importar o workflow**:
+O arquivo JSON do workflow referencia internamente a Data table **`conversas`** pelo ID **`J0GKoUppbfg3aNYU`**. Como cada instância do n8n gera um ID próprio ao criar uma tabela, **você precisa criar a tabela `conversas` antes de importar o workflow**:
 
 1. Na tela inicial (**Overview**) do n8n, abra a aba **Data tables**.
 2. Clique em **Create Data table** > **From scratch**.
@@ -41,7 +42,7 @@ O arquivo JSON do workflow referencia internamente o nome e o ID da tabela **`co
 | Coluna | Tipo | Descrição |
 | :--- | :--- | :--- |
 | `telefone` | `String` | Chave única da conversa (uma linha por contato). |
-| `etapa` | `String` | Estado atual (`inicio`, `coletando_dados`, `confirmando`, `buscando_solucao`, `avaliando_resposta`, `finalizado`). |
+| `etapa` | `String` | Estado atual (`coletando_dados`, `descrevendo_ocorrencia`, `confirmando`, `buscando_solucao`, `avaliando_resposta`, `finalizado`). |
 | `nome` | `String` | Nome coletado do usuário. |
 | `email` | `String` | E-mail coletado do usuário. |
 | `celular` | `String` | Telefone de contato informado. |
@@ -51,24 +52,27 @@ O arquivo JSON do workflow referencia internamente o nome e o ID da tabela **`co
 
 ---
 
-## 3. Importar e Ativar o Workflow
+## 3. Configurar Credencial e Importar o Workflow
 
-1. Na aba **Workflows**, clique em **Add workflow** (ou abra um workflow em branco).
-2. No menu superior direito (**`...`**), selecione **Import from File...** e escolha o arquivo JSON dentro da pasta `workflows/`.
-3. **Vincular a tabela:** Abra os nós de **Data table** no fluxo e confirme se a tabela `conversas` está selecionada no dropdown (necessário pois o ID gerado na sua instância local pode diferir do ID salvo no JSON).
-4. Salve o workflow e ative-o (ou use **Execute workflow** para testar na URL de teste).
+1. **Credencial do Gemini:** No menu **Credentials**, crie uma credencial do tipo **Google Gemini(PaLM) Api** e informe sua API Key.
+2. **Importar JSON:** Na aba **Workflows**, crie um novo workflow, clique no menu superior direito (**`...`**) > **Import from File...** e selecione o arquivo dentro de `workflows/`.
+3. **Vincular tabela e credencial:**
+   * Abra os nós de **Data table** e selecione a tabela **`conversas`** recém-criada no dropdown (substituindo a referência ao ID `J0GKoUppbfg3aNYU` da instância original).
+   * Abra o sub-nó **Google Gemini Chat Model** e vincule a credencial criada no passo 1.
+4. Salve o workflow e ative-o (ou clique em **Execute workflow** para usar a URL de teste).
 
 ---
 
 ## 4. Como Testar
 
-Envie uma requisição `POST` para a URL do Webhook (`http://localhost:5678/webhook-test/atendimento` ou `/webhook/atendimento`):
+Envie requisições `POST` para a URL do Webhook (`http://localhost:5678/webhook-test/atendimento` ou `/webhook/atendimento`):
 
 ```json
 {
   "telefone": "5563999990001",
-  "mensagem": "Olá, preciso de atendimento"
+  "mensagem": "Oi"
 }
 ```
 
-A cada envio com o mesmo `telefone`, o registro avança sequencialmente pelas etapas na tabela `conversas`.
+* **1ª mensagem (novo telefone):** Cria a linha na tabela já na etapa `coletando_dados` e retorna a saudação solicitando nome, e-mail e celular.
+* **Mensagens seguintes:** O modelo extrai os dados informados (mesmo que enviados parcialmente), valida os formatos e avança automaticamente para `descrevendo_ocorrencia` quando todos os três campos estiverem preenchidos.

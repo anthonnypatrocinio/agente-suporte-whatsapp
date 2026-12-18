@@ -83,425 +83,6 @@
     },
     {
       "parameters": {
-        "dataTableId": {
-          "__rl": true,
-          "value": "J0GKoUppbfg3aNYU",
-          "mode": "list",
-          "cachedResultName": "conversas",
-          "cachedResultUrl": "/projects/qEYI0dDuW3QzakRC/datatables/J0GKoUppbfg3aNYU"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "telefone": "={{ $('Webhook').item.json.body.telefone }}",
-            "etapa": "inicio",
-            "tentativas": 0,
-            "atualizado_em": "={{ $now }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "telefone",
-              "displayName": "telefone",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "etapa",
-              "displayName": "etapa",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "nome",
-              "displayName": "nome",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "email",
-              "displayName": "email",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "celular",
-              "displayName": "celular",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "descricao",
-              "displayName": "descricao",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "tentativas",
-              "displayName": "tentativas",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "number",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "atualizado_em",
-              "displayName": "atualizado_em",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "dateTime",
-              "readOnly": false,
-              "removed": false
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        656,
-        160
-      ],
-      "id": "4e5602c9-56bb-4919-867f-bf3cebbfd116",
-      "name": "Insert row"
-    },
-    {
-      "parameters": {
-        "rules": {
-          "values": [
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "leftValue": "={{ $json.etapa }}",
-                    "rightValue": "inicio",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals"
-                    },
-                    "id": "21ddf3d1-87fa-44d8-84da-24c7524c5ec3"
-                  }
-                ],
-                "combinator": "and"
-              }
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "id": "4b6b2c57-f035-4416-b7c6-cd5ead365d89",
-                    "leftValue": "={{ $json.etapa }}",
-                    "rightValue": "coletando_dados",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals",
-                      "name": "filter.operator.equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              }
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "id": "0a320a32-b364-40e0-8468-6f5aae78d70a",
-                    "leftValue": "={{ $json.etapa }}",
-                    "rightValue": "confirmando",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals",
-                      "name": "filter.operator.equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              }
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "id": "7b512d04-9044-482c-b99f-41b1bc83034b",
-                    "leftValue": "={{ $json.etapa }}",
-                    "rightValue": "buscando_solucao",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals",
-                      "name": "filter.operator.equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              }
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "id": "82d531fa-37e7-4b99-beb7-2a4f17268d18",
-                    "leftValue": "={{ $json.etapa }}",
-                    "rightValue": "avaliando_resposta",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals",
-                      "name": "filter.operator.equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              }
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "id": "c0cdfe71-1dae-42ad-a85d-443a12188dcf",
-                    "leftValue": "={{ $json.etapa }}",
-                    "rightValue": "finalizado",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals",
-                      "name": "filter.operator.equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              }
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.switch",
-      "typeVersion": 3.5,
-      "position": [
-        672,
-        -368
-      ],
-      "id": "fc527a86-be28-43ab-96ac-6c11cae00842",
-      "name": "Switch"
-    },
-    {
-      "parameters": {
-        "respondWith": "text",
-        "responseBody": "Estou na etapa: inicio (cadastro criado)",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        880,
-        160
-      ],
-      "id": "f8b8bc97-00f6-4d23-bede-4f6f44f6326a",
-      "name": "Respond to Webhook"
-    },
-    {
-      "parameters": {
-        "operation": "update",
-        "dataTableId": {
-          "__rl": true,
-          "value": "J0GKoUppbfg3aNYU",
-          "mode": "list",
-          "cachedResultName": "conversas",
-          "cachedResultUrl": "/projects/qEYI0dDuW3QzakRC/datatables/J0GKoUppbfg3aNYU"
-        },
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "telefone",
-              "keyValue": "={{ $json.telefone }}"
-            }
-          ]
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "atualizado_em": "={{ $now }}",
-            "etapa": "coletando_dados"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "telefone",
-              "displayName": "telefone",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "etapa",
-              "displayName": "etapa",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "nome",
-              "displayName": "nome",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "email",
-              "displayName": "email",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "celular",
-              "displayName": "celular",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "descricao",
-              "displayName": "descricao",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "tentativas",
-              "displayName": "tentativas",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "number",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "atualizado_em",
-              "displayName": "atualizado_em",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "dateTime",
-              "readOnly": false,
-              "removed": false
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        896,
-        -432
-      ],
-      "id": "5a671e4a-730b-432a-8376-195277730798",
-      "name": "Update row(s)"
-    },
-    {
-      "parameters": {
-        "respondWith": "text",
-        "responseBody": "=Estava na etapa {{ $('Switch').item.json.etapa }} e avancei para a próxima.",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        1120,
-        -432
-      ],
-      "id": "1142278f-080c-479d-8469-e3f67d00c282",
-      "name": "Respond to Webhook1"
-    },
-    {
-      "parameters": {
         "operation": "update",
         "dataTableId": {
           "__rl": true,
@@ -615,11 +196,11 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1040,
-        -288
+        1152,
+        -192
       ],
-      "id": "10eb06ef-2268-4348-8171-e6f0c3c34fff",
-      "name": "Update row(s)1"
+      "id": "73a723cc-2c8f-4196-8f2b-bac2d0e08c15",
+      "name": "descrevendo_ocorrencia -> confirmando"
     },
     {
       "parameters": {
@@ -736,11 +317,11 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1184,
-        -144
+        1152,
+        -32
       ],
       "id": "0db9478f-8200-4713-863b-1497b2ff5178",
-      "name": "Update row(s)2"
+      "name": "confirmando -> buscando_solucao"
     },
     {
       "parameters": {
@@ -857,11 +438,11 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1200,
-        0
+        1152,
+        128
       ],
       "id": "19755bc4-5f64-44fc-b9a3-e16d0bbe9ebe",
-      "name": "Update row(s)3"
+      "name": "buscando_solucao -> avaliando_resposta"
     },
     {
       "parameters": {
@@ -978,11 +559,11 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1232,
-        240
+        1152,
+        288
       ],
       "id": "6a84ecfc-2e32-414d-a4ab-a13bff6976f1",
-      "name": "Update row(s)4"
+      "name": "avaliando_resposta -> finalizado"
     },
     {
       "parameters": {
@@ -1099,11 +680,645 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1088,
-        240
+        1152,
+        448
       ],
       "id": "8f39ab09-5a62-4729-910c-6148957efc7c",
-      "name": "Update row(s)5"
+      "name": "finalizado -> finalizado"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "4b6b2c57-f035-4416-b7c6-cd5ead365d89",
+                    "leftValue": "={{ $json.etapa }}",
+                    "rightValue": "coletando_dados",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "1a293b16-6e93-454f-a4ba-4bc43096ddbb",
+                    "leftValue": "={{ $json.etapa }}",
+                    "rightValue": "descrevendo_ocorrencia",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "0a320a32-b364-40e0-8468-6f5aae78d70a",
+                    "leftValue": "={{ $json.etapa }}",
+                    "rightValue": "confirmando",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "7b512d04-9044-482c-b99f-41b1bc83034b",
+                    "leftValue": "={{ $json.etapa }}",
+                    "rightValue": "buscando_solucao",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "82d531fa-37e7-4b99-beb7-2a4f17268d18",
+                    "leftValue": "={{ $json.etapa }}",
+                    "rightValue": "avaliando_resposta",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 4
+                },
+                "conditions": [
+                  {
+                    "id": "c0cdfe71-1dae-42ad-a85d-443a12188dcf",
+                    "leftValue": "={{ $json.etapa }}",
+                    "rightValue": "finalizado",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.5,
+      "position": [
+        832,
+        -80
+      ],
+      "id": "fc527a86-be28-43ab-96ac-6c11cae00842",
+      "name": "Verifica etapa"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=Estava na etapa {{ $('Verifica etapa').item.json.etapa }} e avancei para a próxima.",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2496,
+        -32
+      ],
+      "id": "1142278f-080c-479d-8469-e3f67d00c282",
+      "name": "Mensagem de resposta (Por etapa)"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Webhook').item.json.body.mensagem }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Você é um extrator de entidades. Analise a mensagem do usuário e extraia exclusivamente: nome, email e celular. Retorne APENAS um objeto JSON válido, sem markdown, sem blocos de código e sem texto adicional. Use exatamente estas chaves: {\"nome\": string ou null, \"email\": string ou null, \"celular\": string ou null}  Regras: - Se um dado não estiver presente na mensagem, preencha com null. - Não invente ou deduza dados que não foram escritos. - Para celular, mantenha apenas números com DDD se possível."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1152,
+        -480
+      ],
+      "id": "cd312d9d-5871-453f-86c7-8abff69730b8",
+      "name": "Basic LLM Chain",
+      "alwaysOutputData": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        1152,
+        -336
+      ],
+      "id": "05196ef7-1d11-49e6-9de3-d2bc16e7cf94",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4NVnY6ggyAhUb9IH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "J0GKoUppbfg3aNYU",
+          "mode": "list",
+          "cachedResultName": "conversas",
+          "cachedResultUrl": "/projects/qEYI0dDuW3QzakRC/datatables/J0GKoUppbfg3aNYU"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telefone",
+              "keyValue": "={{ $json.telefone }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "nome": "={{ $json.nome }}",
+            "email": "={{ $json.email }}",
+            "atualizado_em": "={{ $now }}",
+            "celular": "={{ $json.celular }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "etapa",
+              "displayName": "etapa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "celular",
+              "displayName": "celular",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "descricao",
+              "displayName": "descricao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "tentativas",
+              "displayName": "tentativas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "atualizado_em",
+              "displayName": "atualizado_em",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1728,
+        -480
+      ],
+      "id": "e8660e59-a4ab-4a25-b561-8f9176d951c2",
+      "name": "Update row(s)"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Pega dados atuais da tabela (de 'Verifica etapa' se já existia, ou de 'Insert row' se é novo)\n/** @type {any} */\nlet registroAtual = {};\nlet primeiraMensagem = false;\n\ntry {\n  registroAtual = $('Verifica etapa').first().json;\n} catch (e) {\n  registroAtual = $('cadastro -> coletando_dados').first().json;\n  primeiraMensagem = true;\n}\n\nconst itemEntrada = $input.first().json || {};\nconst respostaBruta = itemEntrada.text || itemEntrada.output || '{}';\n\n// 2. Limpa blocos de markdown caso o modelo ignore o prompt\nconst textoLimpo = String(respostaBruta)\n  .replace(/```json/gi, '')\n  .replace(/```/g, '')\n  .trim();\n\n/** @type {any} */\nlet extraido = { nome: null, email: null, celular: null };\ntry {\n  const parsed = JSON.parse(textoLimpo);\n  if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {\n    extraido = parsed;\n  }\n} catch (e) {\n  // Mantém valores nulos se o JSON for inválido ou a IA falhar\n}\n\n// 3. Regex simples para validação\nconst regexEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst emailValido = (typeof extraido.email === 'string' && regexEmail.test(extraido.email.trim()))\n  ? extraido.email.trim().toLowerCase()\n  : null;\n\nconst celularNumeros = (typeof extraido.celular === 'string' || typeof extraido.celular === 'number')\n  ? String(extraido.celular).replace(/\\D/g, '')\n  : '';\nconst celularValido = (celularNumeros.length >= 10 && celularNumeros.length <= 13)\n  ? celularNumeros\n  : null;\n\nconst nomeBruto = typeof extraido.nome === 'string' ? extraido.nome.trim() : '';\nconst nomeValido = nomeBruto.length >= 2 ? nomeBruto : null;\n\n// 4. Mescla: só atualiza se a IA extraiu algo válido; caso contrário mantém o da tabela\nconst nomeFinal = nomeValido || registroAtual.nome || null;\nconst emailFinal = emailValido || registroAtual.email || null;\nconst celularFinal = celularValido || registroAtual.celular || null;\n\n// 5. Verifica o que ainda falta\nconst faltando = [];\nif (!nomeFinal) faltando.push('seu nome completo');\nif (!emailFinal) faltando.push('seu e-mail');\nif (!celularFinal) faltando.push('seu número de celular com DDD');\n\nconst completo = faltando.length === 0;\n\n// 6. Monta resposta inteligente (com saudação na 1ª mensagem)\nconst saudacao = primeiraMensagem ? 'Olá! Seja bem-vindo ao suporte. ' : '';\nconst dicaAudio = primeiraMensagem ? ' (se preferir, você também pode enviar por áudio)' : '';\n\nconst mensagemResposta = completo\n  ? `${saudacao}Obrigado, ${nomeFinal}! Agora, por favor, descreva qual é a sua ocorrência ou problema.`\n  : `${saudacao}Para continuarmos, preciso que me informe: ${faltando.join(', ')}${dicaAudio}.`;\n\nreturn [{\n  json: {\n    telefone: registroAtual.telefone || $('Webhook').first().json.body.telefone,\n    nome: nomeFinal,\n    email: emailFinal,\n    celular: celularFinal,\n    completo,\n    mensagemResposta\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1504,
+        -480
+      ],
+      "id": "a0f699e9-a117-475f-9dc3-076706002b4a",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "53b0331e-c476-4aeb-b866-761c05a0a0c8",
+              "leftValue": "={{ $('Code').item.json.completo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1952,
+        -480
+      ],
+      "id": "4ad74c99-5291-4678-80c6-6ccb351705b2",
+      "name": "If (2)"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "J0GKoUppbfg3aNYU",
+          "mode": "list",
+          "cachedResultName": "conversas",
+          "cachedResultUrl": "/projects/qEYI0dDuW3QzakRC/datatables/J0GKoUppbfg3aNYU"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telefone",
+              "keyValue": "={{ $json.telefone }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "atualizado_em": "={{ $now }}",
+            "etapa": "descrevendo_ocorrencia"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "etapa",
+              "displayName": "etapa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "celular",
+              "displayName": "celular",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "descricao",
+              "displayName": "descricao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "tentativas",
+              "displayName": "tentativas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "atualizado_em",
+              "displayName": "atualizado_em",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2160,
+        -576
+      ],
+      "id": "ae659101-0c91-43bb-8a26-eb5109e8bd2c",
+      "name": "coletando_dados -> descrevendo_ocorrencia"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "J0GKoUppbfg3aNYU",
+          "mode": "list",
+          "cachedResultName": "conversas",
+          "cachedResultUrl": "/projects/qEYI0dDuW3QzakRC/datatables/J0GKoUppbfg3aNYU"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "telefone": "={{ $('Webhook').item.json.body.telefone }}",
+            "tentativas": 0,
+            "atualizado_em": "={{ $now }}",
+            "etapa": "coletando_dados"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "etapa",
+              "displayName": "etapa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "celular",
+              "displayName": "celular",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "descricao",
+              "displayName": "descricao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "tentativas",
+              "displayName": "tentativas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "atualizado_em",
+              "displayName": "atualizado_em",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        832,
+        -480
+      ],
+      "id": "4e5602c9-56bb-4919-867f-bf3cebbfd116",
+      "name": "cadastro -> coletando_dados"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $('Code').item.json.mensagemResposta }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2416,
+        -464
+      ],
+      "id": "595c7700-d1e0-492d-951f-18239c498eac",
+      "name": "Mensagem de resposta (coletando_dados)"
     }
   ],
   "pinData": {},
@@ -1134,71 +1349,137 @@
       "main": [
         [
           {
-            "node": "Switch",
+            "node": "Verifica etapa",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Insert row",
+            "node": "cadastro -> coletando_dados",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Insert row": {
+    "descrevendo_ocorrencia -> confirmando": {
       "main": [
         [
           {
-            "node": "Respond to Webhook",
+            "node": "Mensagem de resposta (Por etapa)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Switch": {
+    "confirmando -> buscando_solucao": {
       "main": [
         [
           {
-            "node": "Update row(s)",
+            "node": "Mensagem de resposta (Por etapa)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "buscando_solucao -> avaliando_resposta": {
+      "main": [
+        [
+          {
+            "node": "Mensagem de resposta (Por etapa)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "avaliando_resposta -> finalizado": {
+      "main": [
+        [
+          {
+            "node": "Mensagem de resposta (Por etapa)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "finalizado -> finalizado": {
+      "main": [
+        [
+          {
+            "node": "Mensagem de resposta (Por etapa)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verifica etapa": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Update row(s)1",
+            "node": "descrevendo_ocorrencia -> confirmando",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Update row(s)2",
+            "node": "confirmando -> buscando_solucao",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Update row(s)3",
+            "node": "buscando_solucao -> avaliando_resposta",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Update row(s)4",
+            "node": "avaliando_resposta -> finalizado",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Update row(s)5",
+            "node": "finalizado -> finalizado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code",
             "type": "main",
             "index": 0
           }
@@ -1209,62 +1490,58 @@
       "main": [
         [
           {
-            "node": "Respond to Webhook1",
+            "node": "If (2)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Update row(s)1": {
+    "Code": {
       "main": [
         [
           {
-            "node": "Respond to Webhook1",
+            "node": "Update row(s)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Update row(s)2": {
+    "If (2)": {
       "main": [
         [
           {
-            "node": "Respond to Webhook1",
+            "node": "coletando_dados -> descrevendo_ocorrencia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mensagem de resposta (coletando_dados)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Update row(s)3": {
+    "coletando_dados -> descrevendo_ocorrencia": {
       "main": [
         [
           {
-            "node": "Respond to Webhook1",
+            "node": "Mensagem de resposta (coletando_dados)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Update row(s)5": {
+    "cadastro -> coletando_dados": {
       "main": [
         [
           {
-            "node": "Respond to Webhook1",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Update row(s)4": {
-      "main": [
-        [
-          {
-            "node": "Respond to Webhook1",
+            "node": "Basic LLM Chain",
             "type": "main",
             "index": 0
           }
@@ -1277,8 +1554,9 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "d2d7554b-0ae4-4631-b185-6993222687d7",
+  "versionId": "ce0f6f96-d588-4b95-8fdd-819a8ba3d37e",
   "meta": {
+    "templateCredsSetupCompleted": true,
     "instanceId": "bf7c506b82fc00b913b1a1ed84b6a4ee907e1beec5ef639cf9f7adb630ffc9cc"
   },
   "nodeGroups": [],
