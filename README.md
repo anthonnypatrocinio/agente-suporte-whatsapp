@@ -70,9 +70,9 @@ Envie requisições `POST` para a URL do Webhook (`http://localhost:5678/webhook
 ```json
 {
   "telefone": "5563999990001",
-  "mensagem": "Oi"
+  "mensagem": "Oi, sou Ana Souza, ana@email.com"
 }
 ```
 
-* **1ª mensagem (novo telefone):** Cria a linha na tabela já na etapa `coletando_dados` e retorna a saudação solicitando nome, e-mail e celular.
-* **Mensagens seguintes:** O modelo extrai os dados informados (mesmo que enviados parcialmente), valida os formatos e avança automaticamente para `descrevendo_ocorrencia` quando todos os três campos estiverem preenchidos.
+* **1ª mensagem (novo telefone):** Cria a linha na tabela já na etapa `coletando_dados`, processa imediatamente o conteúdo enviado pela IA e retorna a saudação solicitando apenas os dados que ainda faltarem (ou avançando direto se os três dados já tiverem sido informados).
+* **Mensagens seguintes:** O modelo extrai os dados informados de forma incremental, valida os formatos sem sobrescrever o que já foi salvo e avança automaticamente para `descrevendo_ocorrencia` quando `nome`, `email` e `celular` estiverem completos.

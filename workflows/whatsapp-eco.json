@@ -1,0 +1,118 @@
+{
+  "name": "whatsapp-eco",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp-eco",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "id": "49beae60-293a-473a-8ce0-dd2497daa103",
+      "name": "Webhook",
+      "webhookId": "cb7ec782-7aa7-4dc1-a5f5-00954eed8ff1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/message/sendText/suporte",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $json.body.data.key.remoteJid }}\",\n  \"text\": \"Eco: {{ $json.body.data.message.conversation || $json.body.data.message.extendedTextMessage?.text }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        544,
+        -16
+      ],
+      "id": "36b79cbc-0904-40b1-8bb8-003fa1ddcb7b",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sQaEvCl3ZHTxHUBf",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c4cbcaf2-000e-45c8-b9e7-80681eec521c",
+              "leftValue": "={{ $json.body.data.key.fromMe }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        272,
+        0
+      ],
+      "id": "c98efc74-2c41-4607-a831-c680e258a790",
+      "name": "If"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "6f1c6031-27e9-491e-aa3f-39e93f0197eb",
+  "meta": {
+    "instanceId": "bf7c506b82fc00b913b1a1ed84b6a4ee907e1beec5ef639cf9f7adb630ffc9cc"
+  },
+  "nodeGroups": [],
+  "id": "8xghNU14a7damfGg",
+  "tags": []
+}

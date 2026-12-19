@@ -4,7 +4,9 @@ services:
     container_name: n8n-agente-suporte-whatsapp
     restart: unless-stopped
     ports:
-      - "127.0.0.1:5678:5678"
+      - "5678:5678"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     env_file:
       - .env
     volumes:
