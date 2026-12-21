@@ -11,8 +11,8 @@
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.3,
       "position": [
-        0,
-        0
+        -416,
+        16
       ],
       "id": "465ee91c-1fe1-4820-8586-df298ea7c94a",
       "name": "Webhook",
@@ -32,7 +32,7 @@
           "conditions": [
             {
               "keyName": "telefone",
-              "keyValue": "={{ $json.body.telefone }}"
+              "keyValue": "={{ $json.telefone }}"
             }
           ]
         }
@@ -850,7 +850,7 @@
       "type": "n8n-nodes-base.respondToWebhook",
       "typeVersion": 1.5,
       "position": [
-        2496,
+        2416,
         -32
       ],
       "id": "1142278f-080c-479d-8469-e3f67d00c282",
@@ -859,7 +859,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "={{ $('Webhook').item.json.body.mensagem }}",
+        "text": "={{ $('Normalizar entrada').first().json.texto }}",
         "messages": {
           "messageValues": [
             {
@@ -1025,7 +1025,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// 1. Pega dados atuais da tabela (de 'Verifica etapa' se já existia, ou de 'Insert row' se é novo)\n/** @type {any} */\nlet registroAtual = {};\nlet primeiraMensagem = false;\n\ntry {\n  registroAtual = $('Verifica etapa').first().json;\n} catch (e) {\n  registroAtual = $('cadastro -> coletando_dados').first().json;\n  primeiraMensagem = true;\n}\n\nconst itemEntrada = $input.first().json || {};\nconst respostaBruta = itemEntrada.text || itemEntrada.output || '{}';\n\n// 2. Limpa blocos de markdown caso o modelo ignore o prompt\nconst textoLimpo = String(respostaBruta)\n  .replace(/```json/gi, '')\n  .replace(/```/g, '')\n  .trim();\n\n/** @type {any} */\nlet extraido = { nome: null, email: null, celular: null };\ntry {\n  const parsed = JSON.parse(textoLimpo);\n  if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {\n    extraido = parsed;\n  }\n} catch (e) {\n  // Mantém valores nulos se o JSON for inválido ou a IA falhar\n}\n\n// 3. Regex simples para validação\nconst regexEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst emailValido = (typeof extraido.email === 'string' && regexEmail.test(extraido.email.trim()))\n  ? extraido.email.trim().toLowerCase()\n  : null;\n\nconst celularNumeros = (typeof extraido.celular === 'string' || typeof extraido.celular === 'number')\n  ? String(extraido.celular).replace(/\\D/g, '')\n  : '';\nconst celularValido = (celularNumeros.length >= 10 && celularNumeros.length <= 13)\n  ? celularNumeros\n  : null;\n\nconst nomeBruto = typeof extraido.nome === 'string' ? extraido.nome.trim() : '';\nconst nomeValido = nomeBruto.length >= 2 ? nomeBruto : null;\n\n// 4. Mescla: só atualiza se a IA extraiu algo válido; caso contrário mantém o da tabela\nconst nomeFinal = nomeValido || registroAtual.nome || null;\nconst emailFinal = emailValido || registroAtual.email || null;\nconst celularFinal = celularValido || registroAtual.celular || null;\n\n// 5. Verifica o que ainda falta\nconst faltando = [];\nif (!nomeFinal) faltando.push('seu nome completo');\nif (!emailFinal) faltando.push('seu e-mail');\nif (!celularFinal) faltando.push('seu número de celular com DDD');\n\nconst completo = faltando.length === 0;\n\n// 6. Monta resposta inteligente (com saudação na 1ª mensagem)\nconst saudacao = primeiraMensagem ? 'Olá! Seja bem-vindo ao suporte. ' : '';\nconst dicaAudio = primeiraMensagem ? ' (se preferir, você também pode enviar por áudio)' : '';\n\nconst mensagemResposta = completo\n  ? `${saudacao}Obrigado, ${nomeFinal}! Agora, por favor, descreva qual é a sua ocorrência ou problema.`\n  : `${saudacao}Para continuarmos, preciso que me informe: ${faltando.join(', ')}${dicaAudio}.`;\n\nreturn [{\n  json: {\n    telefone: registroAtual.telefone || $('Webhook').first().json.body.telefone,\n    nome: nomeFinal,\n    email: emailFinal,\n    celular: celularFinal,\n    completo,\n    mensagemResposta\n  }\n}];"
+        "jsCode": "// 1. Pega dados atuais da tabela (de 'Verifica etapa' se já existia, ou de 'Insert row' se é novo)\n/** @type {any} */\nlet registroAtual = {};\nlet primeiraMensagem = false;\n\ntry {\n  registroAtual = $('Verifica etapa').first().json;\n} catch (e) {\n  registroAtual = $('cadastro -> coletando_dados').first().json;\n  primeiraMensagem = true;\n}\n\nconst itemEntrada = $input.first().json || {};\nconst respostaBruta = itemEntrada.text || itemEntrada.output || '{}';\n\n// 2. Limpa blocos de markdown caso o modelo ignore o prompt\nconst textoLimpo = String(respostaBruta)\n  .replace(/```json/gi, '')\n  .replace(/```/g, '')\n  .trim();\n\n/** @type {any} */\nlet extraido = { nome: null, email: null, celular: null };\ntry {\n  const parsed = JSON.parse(textoLimpo);\n  if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {\n    extraido = parsed;\n  }\n} catch (e) {\n  // Mantém valores nulos se o JSON for inválido ou a IA falhar\n}\n\n// 3. Regex simples para validação\nconst regexEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst emailValido = (typeof extraido.email === 'string' && regexEmail.test(extraido.email.trim()))\n  ? extraido.email.trim().toLowerCase()\n  : null;\n\nconst celularNumeros = (typeof extraido.celular === 'string' || typeof extraido.celular === 'number')\n  ? String(extraido.celular).replace(/\\D/g, '')\n  : '';\nconst celularValido = (celularNumeros.length >= 10 && celularNumeros.length <= 13)\n  ? celularNumeros\n  : null;\n\nconst nomeBruto = typeof extraido.nome === 'string' ? extraido.nome.trim() : '';\nconst nomeValido = nomeBruto.length >= 2 ? nomeBruto : null;\n\n// 4. Mescla: só atualiza se a IA extraiu algo válido; caso contrário mantém o da tabela\nconst nomeFinal = nomeValido || registroAtual.nome || null;\nconst emailFinal = emailValido || registroAtual.email || null;\nconst celularFinal = celularValido || registroAtual.celular || null;\n\n// 5. Verifica o que ainda falta\nconst faltando = [];\nif (!nomeFinal) faltando.push('seu nome completo');\nif (!emailFinal) faltando.push('seu e-mail');\nif (!celularFinal) faltando.push('seu número de celular com DDD');\n\nconst completo = faltando.length === 0;\n\n// 6. Monta resposta inteligente (com saudação na 1ª mensagem)\nconst saudacao = primeiraMensagem ? 'Olá! Seja bem-vindo ao suporte. ' : '';\nconst dicaAudio = primeiraMensagem ? ' (se preferir, você também pode enviar por áudio)' : '';\n\nconst mensagemResposta = completo\n  ? `${saudacao}Obrigado, ${nomeFinal}! Agora, por favor, descreva qual é a sua ocorrência ou problema.`\n  : `${saudacao}Para continuarmos, preciso que me informe: ${faltando.join(', ')}${dicaAudio}.`;\n\nreturn [{\n  json: {\n    telefone: registroAtual.telefone || $('Normalizar entrada').first().json.telefone,\n    nome: nomeFinal,\n    email: emailFinal,\n    celular: celularFinal,\n    completo,\n    mensagemResposta\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1203,7 +1203,7 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "telefone": "={{ $('Webhook').item.json.body.telefone }}",
+            "telefone": "={{ $('Normalizar entrada').item.json.telefone }}",
             "tentativas": 0,
             "atualizado_em": "={{ $now }}",
             "etapa": "coletando_dados"
@@ -1319,6 +1319,113 @@
       ],
       "id": "595c7700-d1e0-492d-951f-18239c498eac",
       "name": "Mensagem de resposta (coletando_dados)"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || {};\nconst isEvolution = Boolean(body.data && body.data.key);\n\nif (!isEvolution) {\n  const telefone = String(body.telefone || '').replace(/\\D/g, '');\n  return [{\n    json: {\n      ignorar: !telefone,\n      origem: 'postman',\n      telefone,\n      jid_resposta: null,\n      tipo: 'texto',\n      texto: String(body.mensagem || '').trim(),\n      media: null\n    }\n  }];\n}\n\nconst key = body.data.key || {};\nconst remoteJid = key.remoteJid || '';\nconst remoteJidAlt = key.remoteJidAlt || '';\nconst fromMe = Boolean(key.fromMe);\n\nif (fromMe || remoteJid.endsWith('@g.us') || !remoteJid) {\n  return [{ json: { ignorar: true } }];\n}\n\nconst jidNumero = remoteJidAlt.includes('@s.whatsapp.net') ? remoteJidAlt : remoteJid;\nconst telefone = jidNumero.split('@')[0].replace(/\\D/g, '');\nconst msg = body.data.message || {};\nconst msgType = body.data.messageType || '';\n\nlet tipo = 'outro';\nlet texto = '';\nlet media = null;\n\nif (msgType === 'conversation' || msgType === 'extendedTextMessage' || msg.conversation || msg.extendedTextMessage) {\n  tipo = 'texto';\n  texto = (msg.conversation || msg.extendedTextMessage?.text || '').trim();\n} else if (msgType === 'audioMessage' || msg.audioMessage) {\n  tipo = 'audio';\n  media = { messageId: key.id, mimetype: msg.audioMessage?.mimetype || 'audio/ogg' };\n} else if (msgType === 'imageMessage' || msg.imageMessage) {\n  tipo = 'imagem';\n  texto = (msg.imageMessage?.caption || '').trim();\n  media = { messageId: key.id, mimetype: msg.imageMessage?.mimetype || 'image/jpeg' };\n}\n\nreturn [{\n  json: {\n    ignorar: false,\n    origem: 'evolution',\n    telefone,\n    jid_resposta: remoteJidAlt || remoteJid,\n    tipo,\n    texto,\n    media\n  }\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -208,
+        16
+      ],
+      "id": "daeea000-0a7e-480b-a667-60ca3c3e665d",
+      "name": "Normalizar entrada"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "b0bf3065-33d0-47e5-9723-95e1a09317fd",
+              "leftValue": "={{ $json.ignorar }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        16,
+        16
+      ],
+      "id": "a3357197-a763-4b5c-bdb6-48d50c17388c",
+      "name": "ignorar?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "7abbe059-2db2-4c7d-a409-85c453052b31",
+              "leftValue": "={{ $('Normalizar entrada').item.json.origem }}",
+              "rightValue": "evolution",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2656,
+        -240
+      ],
+      "id": "d52712ae-012b-4ee1-b00a-07e5ffe7d7f0",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/message/sendText/suporte",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"number\": \"{{ $('Normalizar entrada').item.json.jid_resposta }}\",\n  \"text\": \"{{ $('Verifica etapa').isExecuted && $('Verifica etapa').item.json.etapa !== 'coletando_dados' ? 'Estava na etapa ' + $('Verifica etapa').item.json.etapa + ' e avancei para a próxima.' : $('Code').item.json.mensagemResposta }}\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2912,
+        -256
+      ],
+      "id": "2795eb17-9346-42d0-b82e-2180dde01a02",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sQaEvCl3ZHTxHUBf",
+          "name": "Header Auth account"
+        }
+      }
     }
   ],
   "pinData": {},
@@ -1327,7 +1434,7 @@
       "main": [
         [
           {
-            "node": "Get row(s)",
+            "node": "Normalizar entrada",
             "type": "main",
             "index": 0
           }
@@ -1547,14 +1654,69 @@
           }
         ]
       ]
+    },
+    "Normalizar entrada": {
+      "main": [
+        [
+          {
+            "node": "ignorar?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ignorar?": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem de resposta (coletando_dados)": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mensagem de resposta (Por etapa)": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": false,
+  "active": true,
   "settings": {
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "ce0f6f96-d588-4b95-8fdd-819a8ba3d37e",
+  "versionId": "88c3c9fe-b7fc-418d-912e-a35cd0802027",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "bf7c506b82fc00b913b1a1ed84b6a4ee907e1beec5ef639cf9f7adb630ffc9cc"

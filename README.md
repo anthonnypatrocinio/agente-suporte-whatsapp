@@ -1,6 +1,6 @@
-# Máquina de Estados de Atendimento (n8n)
+# Máquina de Estados de Atendimento (n8n + Evolution API)
 
-Workflow em **n8n** que implementa uma máquina de estados para atendimento via webhook com extração de entidades via **Google Gemini**, utilizando uma **Data table** nativa como memória persistente por telefone.
+Workflow em **n8n** que implementa uma máquina de estados para atendimento via **WhatsApp (Evolution API v2)** e **Webhook (Postman)** com extração de entidades via **Google Gemini**, utilizando uma **Data table** nativa como memória persistente por telefone.
 
 ## Pré-requisitos
 
@@ -14,23 +14,40 @@ Workflow em **n8n** que implementa uma máquina de estados para atendimento via 
    cp .env.example .env
    ```
 
-2. Preencha o `.env` com as configurações de fuso horário de São Paulo (`-03:00`) e cookie local:
+2. Preencha o `.env` com o fuso horário de São Paulo (`-03:00`), a chave da Evolution API e as credenciais do PostgreSQL:
    ```env
    GENERIC_TIMEZONE=America/Sao_Paulo
    TZ=America/Sao_Paulo
    N8N_SECURE_COOKIE=false
+   AUTHENTICATION_API_KEY=sua_chave_secreta_aqui
+   POSTGRES_USER=evolution
+   POSTGRES_PASSWORD=evolution_pass
+   POSTGRES_DB=evolution
    ```
 
-3. Suba o container do n8n:
+3. Suba os containers do **n8n** e da **Evolution API**:
    ```bash
    docker compose up -d
+   docker compose -f docker-compose.evolution.yml up -d
    ```
 
-4. Acesse **`http://localhost:5678`** no navegador e conclua o cadastro local inicial.
+4. Acesse **`http://localhost:5678`** no navegador e conclua o cadastro local inicial do n8n.
 
 ---
 
-## 2. Criar a Data Table (Obrigatório antes de importar)
+## 2. Configurar a Evolution API (Obrigatório antes de rodar o fluxo)
+
+1. Acesse o Manager da Evolution API em **`http://localhost:8080/manager`** e faça login utilizando o valor definido em `AUTHENTICATION_API_KEY`.
+2. Crie uma nova instância usando o canal **Baileys** com o nome exato **`suporte`** (o nó de envio do n8n aponta para `/message/sendText/suporte`).
+3. Gere o QR Code e conecte um número de WhatsApp (*Aparelhos conectados > Conectar um aparelho*).
+4. Dentro da instância **`suporte`**, acesse **Events > Webhook**, ative o webhook e configure:
+   * **URL:** `http://host.docker.internal:8080/webhook/atendimento` *(ou o path de produção do workflow ativo)*.
+   * **Webhook by Events:** Desativado (`false`).
+   * **Events:** Marque apenas **`MESSAGES_UPSERT`** e salve.
+
+---
+
+## 3. Criar a Data Table (Obrigatório antes de importar)
 
 O arquivo JSON do workflow referencia internamente a Data table **`conversas`** pelo ID **`J0GKoUppbfg3aNYU`**. Como cada instância do n8n gera um ID próprio ao criar uma tabela, **você precisa criar a tabela `conversas` antes de importar o workflow**:
 
@@ -52,27 +69,28 @@ O arquivo JSON do workflow referencia internamente a Data table **`conversas`** 
 
 ---
 
-## 3. Configurar Credencial e Importar o Workflow
+## 4. Configurar Credenciais e Importar o Workflow
 
-1. **Credencial do Gemini:** No menu **Credentials**, crie uma credencial do tipo **Google Gemini(PaLM) Api** e informe sua API Key.
-2. **Importar JSON:** Na aba **Workflows**, crie um novo workflow, clique no menu superior direito (**`...`**) > **Import from File...** e selecione o arquivo dentro de `workflows/`.
-3. **Vincular tabela e credencial:**
-   * Abra os nós de **Data table** e selecione a tabela **`conversas`** recém-criada no dropdown (substituindo a referência ao ID `J0GKoUppbfg3aNYU` da instância original).
-   * Abra o sub-nó **Google Gemini Chat Model** e vincule a credencial criada no passo 1.
-4. Salve o workflow e ative-o (ou clique em **Execute workflow** para usar a URL de teste).
+1. **Credencial do Gemini:** No menu **Credentials** do n8n, crie uma credencial do tipo **Google Gemini(PaLM) Api** e informe sua API Key.
+2. **Credencial da Evolution API:** Crie uma credencial do tipo **Header Auth** (nome sugerido: `Header Auth account`):
+   * **Name:** `apikey`
+   * **Value:** O mesmo valor definido em `AUTHENTICATION_API_KEY` no seu `.env`.
+3. **Importar JSON:** Na aba **Workflows**, crie um novo workflow, clique no menu superior direito (**`...`**) > **Import from File...** e selecione o arquivo desejado dentro de `workflows/`.
+4. **Vincular tabela e credenciais:**
+   * Abra os nós de **Data table** e selecione a tabela **`conversas`** recém-criada no dropdown (substituindo a referência ao ID `J0GKoUppbfg3aNYU`).
+   * Abra o sub-nó **Google Gemini Chat Model** e vincule a credencial do Gemini.
+   * Abra o nó **HTTP Request** de envio e vincule a credencial **Header Auth**.
+5. Salve o workflow e ative-o (**Active / Publish**).
 
 ---
 
-## 4. Como Testar
+## 5. Como Testar
 
-Envie requisições `POST` para a URL do Webhook (`http://localhost:5678/webhook-test/atendimento` ou `/webhook/atendimento`):
-
-```json
-{
-  "telefone": "5563999990001",
-  "mensagem": "Oi, sou Ana Souza, ana@email.com"
-}
-```
-
-* **1ª mensagem (novo telefone):** Cria a linha na tabela já na etapa `coletando_dados`, processa imediatamente o conteúdo enviado pela IA e retorna a saudação solicitando apenas os dados que ainda faltarem (ou avançando direto se os três dados já tiverem sido informados).
-* **Mensagens seguintes:** O modelo extrai os dados informados de forma incremental, valida os formatos sem sobrescrever o que já foi salvo e avança automaticamente para `descrevendo_ocorrencia` quando `nome`, `email` e `celular` estiverem completos.
+* **Via WhatsApp:** Envie mensagens de outro número para o WhatsApp conectado na instância `suporte`.
+* **Via Postman:** Envie requisições `POST` para a URL de produção do Webhook (`http://localhost:5678/webhook/...`):
+  ```json
+  {
+    "telefone": "5563999990001",
+    "mensagem": "Oi, sou Ana Souza, ana@email.com"
+  }
+  ```
