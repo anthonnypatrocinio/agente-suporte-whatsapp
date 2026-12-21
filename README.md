@@ -1,6 +1,6 @@
 # Máquina de Estados de Atendimento (n8n + Evolution API)
 
-Workflow em **n8n** que implementa uma máquina de estados para atendimento via **WhatsApp (Evolution API v2)** e **Webhook (Postman)** com extração de entidades via **Google Gemini**, utilizando uma **Data table** nativa como memória persistente por telefone.
+Workflow em **n8n** que implementa uma máquina de estados para atendimento via **WhatsApp (Evolution API v2)** e **Webhook (Postman)** com transcrição de áudio e extração de entidades via **Google Gemini**, utilizando uma **Data table** nativa como memória persistente por telefone.
 
 ## Pré-requisitos
 
@@ -38,7 +38,7 @@ Workflow em **n8n** que implementa uma máquina de estados para atendimento via 
 ## 2. Configurar a Evolution API (Obrigatório antes de rodar o fluxo)
 
 1. Acesse o Manager da Evolution API em **`http://localhost:8080/manager`** e faça login utilizando o valor definido em `AUTHENTICATION_API_KEY`.
-2. Crie uma nova instância usando o canal **Baileys** com o nome exato **`suporte`** (o nó de envio do n8n aponta para `/message/sendText/suporte`).
+2. Crie uma nova instância usando o canal **Baileys** com o nome exato **`suporte`** (os nós de envio e download de mídia apontam para `/suporte`).
 3. Gere o QR Code e conecte um número de WhatsApp (*Aparelhos conectados > Conectar um aparelho*).
 4. Dentro da instância **`suporte`**, acesse **Events > Webhook**, ative o webhook e configure:
    * **URL:** `http://host.docker.internal:5678/webhook/atendimento`
@@ -78,8 +78,8 @@ O arquivo JSON do workflow referencia internamente a Data table **`conversas`** 
 3. **Importar JSON:** Na aba **Workflows**, crie um novo workflow, clique no menu superior direito (**`...`**) > **Import from File...** e selecione o arquivo desejado dentro de `workflows/`.
 4. **Vincular tabela e credenciais:**
    * Abra os nós de **Data table** e selecione a tabela **`conversas`** recém-criada no dropdown (substituindo a referência ao ID `J0GKoUppbfg3aNYU`).
-   * Abra o sub-nó **Google Gemini Chat Model** e vincule a credencial do Gemini.
-   * Abra o nó **HTTP Request** de envio e vincule a credencial **Header Auth**.
+   * Abra o sub-nó **Google Gemini Chat Model** e o nó **Google Gemini (Analyze Audio)** e vincule a credencial do Gemini.
+   * Abra os nós **HTTP Request** (envio de mensagem e download de mídia) e vincule a credencial **Header Auth**.
 5. Salve o workflow e ative-o (**Active / Publish**).
 
 ---
@@ -87,15 +87,23 @@ O arquivo JSON do workflow referencia internamente a Data table **`conversas`** 
 ## 5. Fluxo de Etapas Implementado
 
 1. **Normalização e Filtros (`Normalizar entrada`):** Padroniza payloads do WhatsApp (Evolution API) e Postman para o formato `{ origem, telefone, jid_resposta, tipo, texto, media }`, ignorando mensagens próprias (`fromMe`), grupos (`@g.us`), listas de transmissão (`@broadcast`) e canais (`@newsletter`).
-2. **Coleta de Dados (`coletando_dados`):** Utiliza o Gemini para extrair `nome`, `email` e `celular` de forma incremental (inclusive já na primeira mensagem), validando formatos sem sobrescrever dados já salvos.
-3. **Descrição da Ocorrência (`descrevendo_ocorrencia`):** Valida se o relato possui detalhes suficientes (mínimo de 10 caracteres), grava em `descricao` e solicita confirmação ao usuário.
-4. **Confirmação (`confirmando`):** Reconhece respostas normalizadas de **SIM** (avança para `buscando_solucao`) ou **NÃO** (limpa `descricao` e retorna para `descrevendo_ocorrencia`), controlando tentativas inválidas para evitar loops.
+2. **Transcrição de Áudio (`audio?` -> `Analyze Audio`):** Quando `tipo === 'audio'`, busca o Base64 da mídia via `POST /chat/getBase64FromMediaMessage/suporte`, converte para `audio.ogg` e transcreve em português com o **Google Gemini**, entregando o texto unificado no nó `Code: Texto final` antes da máquina de estados.
+3. **Coleta de Dados (`coletando_dados`):** Extrai `nome`, `email` e `celular` via Gemini (por texto ou voz, inclusive na 1ª mensagem), formata o nome em *Title Case*, valida formatos sem sobrescrever dados já salvos e exibe um resumo dos dados registrados ao concluir.
+4. **Descrição da Ocorrência (`descrevendo_ocorrencia`):** Valida se o relato possui detalhes suficientes (mínimo de 10 caracteres), grava em `descricao` e solicita confirmação ao usuário.
+5. **Confirmação (`confirmando`):** Reconhece respostas normalizadas de **SIM** (avança para `buscando_solucao`) ou **NÃO** (limpa `descricao` e retorna para `descrevendo_ocorrencia`), controlando tentativas inválidas para evitar loops.
 
 ---
 
-## 6. Como Testar
+## 6. Limitações e Boas Práticas
 
-* **Via WhatsApp:** Envie mensagens de outro número para o WhatsApp conectado na instância `suporte`.
+* **Privacidade em Testes (Plano Gratuito):** Os áudios e textos enviados passam pela API gratuita do Google Gemini. Utilize apenas dados fictícios e chamados simulados durante testes e demonstrações.
+* **Nomes e E-mails por Voz:** Embora o prompt trate soletração e pontuação ditada, nomes próprios incomuns ou e-mails complexos enviados por áudio podem sofrer variações fonéticas.
+
+---
+
+## 7. Como Testar
+
+* **Via WhatsApp:** Envie mensagens de texto ou áudios de outro número para o WhatsApp conectado na instância `suporte`.
 * **Via Postman:** Envie requisições `POST` para `http://localhost:5678/webhook/atendimento`:
   ```json
   {
@@ -105,7 +113,7 @@ O arquivo JSON do workflow referencia internamente a Data table **`conversas`** 
   ```
 
 ### Roteiro de Validação
-1. **Cadastro:** Envie dados parciais ou completos → completa `nome`, `email` e `celular` e avança para `descrevendo_ocorrencia`.
-2. **Descrição curta:** Envie `"ajuda"` → solicita mais detalhes e mantém na mesma etapa.
-3. **Descrição válida:** Envie o relato do problema → grava `descricao`, muda para `confirmando` e repete o texto pedindo `SIM` ou `NÃO`.
+1. **Cadastro (Texto ou Voz):** Envie dados parciais ou completos → completa `nome`, `email` e `celular`, exibe o resumo cadastrado e avança para `descrevendo_ocorrencia`.
+2. **Descrição curta:** Envie `"ajuda"` (ou áudio vazio) → solicita mais detalhes e mantém na mesma etapa.
+3. **Descrição válida (Texto ou Voz):** Envie o relato do problema → grava `descricao`, muda para `confirmando` e repete o texto/transcrição pedindo `SIM` ou `NÃO`.
 4. **Confirmação:** Envie `"talvez"` (incrementa `tentativas`), `"não"` (volta para `descrevendo_ocorrencia`) ou `"sim"` (avança para `buscando_solucao`).

@@ -5,14 +5,13 @@
       "parameters": {
         "httpMethod": "POST",
         "path": "atendimento",
-        "responseMode": "responseNode",
         "options": {}
       },
       "type": "n8n-nodes-base.webhook",
       "typeVersion": 2.3,
       "position": [
-        -416,
-        16
+        -1456,
+        -16
       ],
       "id": "465ee91c-1fe1-4820-8586-df298ea7c94a",
       "name": "Webhook",
@@ -813,7 +812,7 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "={{ $('Normalizar entrada').first().json.texto }}",
+        "text": "=={{ $('Code: Texto final').first().json.texto || 'Mensagem sem texto.' }}",
         "messages": {
           "messageValues": [
             {
@@ -1219,8 +1218,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -208,
-        16
+        -1248,
+        -16
       ],
       "id": "daeea000-0a7e-480b-a667-60ca3c3e665d",
       "name": "Normalizar entrada"
@@ -1253,8 +1252,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        16,
-        16
+        -1024,
+        -16
       ],
       "id": "a3357197-a763-4b5c-bdb6-48d50c17388c",
       "name": "ignorar?"
@@ -1273,7 +1272,7 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        3088,
+        2848,
         -256
       ],
       "id": "2795eb17-9346-42d0-b82e-2180dde01a02",
@@ -1287,7 +1286,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const registro = $('Verifica etapa').first().json;\nconst entrada = $('Normalizar entrada').first().json;\nconst texto = (entrada.texto || '').trim();\n\n// Valida se a mensagem tem conteúdo suficiente (ex: >= 10 caracteres)\nconst valida = texto.length >= 10;\n\nif (!valida) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: registro.descricao || '',\n      resposta: 'Por favor, descreva o seu problema ou solicitação com mais detalhes (em texto) para que eu possa registrar corretamente.'\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    telefone: registro.telefone,\n    etapa: 'confirmando',\n    descricao: texto,\n    resposta: `Entendi: \"${texto}\"\\n\\nEstá correto? Responda SIM para confirmar ou NÃO para descrever novamente.`\n  }\n}];"
+        "jsCode": "const registro = $('Verifica etapa').first().json;\nconst dadosTexto = $('Code: Texto final').first().json;\nconst texto = (dadosTexto.texto || '').trim();\nconst textoMin = texto.toLowerCase();\n\n// Atalho: se o usuário pedir para corrigir dados cadastrais antes de descrever o problema\nif (textoMin.includes('corrigir') || textoMin.includes('errado') || textoMin.includes('alterar dados')) {\n  const limparEmail = textoMin.includes('email') || textoMin.includes('e-mail');\n  const limparNome = textoMin.includes('nome');\n  const limparCelular = textoMin.includes('celular') || textoMin.includes('telefone');\n\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'coletando_dados',\n      descricao: '',\n      // Zera apenas o campo que ele pediu para corrigir (se não especificou, zera os 3)\n      nome: limparNome || (!limparEmail && !limparCelular) ? '' : registro.nome,\n      email: limparEmail || (!limparNome && !limparCelular) ? '' : registro.email,\n      celular: limparCelular || (!limparNome && !limparEmail) ? '' : registro.celular,\n      resposta: 'Sem problemas! Qual é o dado correto que você gostaria de atualizar?'\n    }\n  }];\n}\n\nconst prefixo = dadosTexto.tipo === 'audio' ? 'Transcrição do seu áudio:' : 'Entendi:';\n\nreturn [{\n  json: {\n    telefone: registro.telefone,\n    etapa: 'confirmando',\n    descricao: texto,\n    resposta: `${prefixo} \"${texto}\"\\n\\nEstá correto? Responda SIM para confirmar ou NÃO para descrever novamente.`\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1300,7 +1299,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const registro = $('Verifica etapa').first().json;\nconst entrada = $('Normalizar entrada').first().json;\nconst textoOriginal = (entrada.texto || '').trim();\nconst tentativasAtuais = Number(registro.tentativas || 0);\n\n// Normaliza: minúsculas, remove acentos (NFD) e remove pontuação/espaços extras\nconst normalizado = textoOriginal\n  .toLowerCase()\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^\\w\\s]/g, '')\n  .trim();\n\nconst listaSim = ['sim', 's', 'si', 'yes', 'correto', 'confirmo', 'isso', 'isso mesmo', 'ok', 'certo', 'exato'];\nconst listaNao = ['nao', 'n', 'no', 'errado', 'incorreto', 'corrigir', 'alterar', 'mudar', 'refazer'];\n\nif (listaSim.includes(normalizado)) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'buscando_solucao',\n      descricao: registro.descricao,\n      tentativas: 0,\n      resposta: `Perfeito, ${registro.nome}! Descrição confirmada. Estou abrindo seu chamado e buscando uma solução para o seu problema...`\n    }\n  }];\n}\n\nif (listaNao.includes(normalizado)) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: '',\n      tentativas: 0,\n      resposta: 'Sem problemas! Por favor, envie novamente a descrição do seu problema com os detalhes corretos.'\n    }\n  }];\n}\n\n// Qualquer outra resposta: incrementa tentativas\nconst novasTentativas = tentativasAtuais + 1;\n\nif (novasTentativas >= 3) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: '',\n      tentativas: 0,\n      resposta: 'Como não consegui confirmar após 3 tentativas, vamos recomeçar essa etapa. Por favor, descreva novamente o seu problema.'\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    telefone: registro.telefone,\n    etapa: 'confirmando',\n    descricao: registro.descricao,\n    tentativas: novasTentativas,\n    resposta: `Não entendi sua resposta (tentativa ${novasTentativas}/3). A descrição abaixo está correta?\\n\\n\"${registro.descricao}\"\\n\\nPor favor, responda apenas SIM ou NÃO.`\n  }\n}];"
+        "jsCode": "const registro = $('Verifica etapa').first().json;\nconst textoOriginal = ($('Code: Texto final').first().json.texto || '').trim();\nconst tentativasAtuais = Number(registro.tentativas || 0);\n\n// Normaliza: minúsculas, remove acentos (NFD) e remove pontuação/espaços extras\nconst normalizado = textoOriginal\n  .toLowerCase()\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^\\w\\s]/g, '')\n  .trim();\n\nconst listaSim = ['sim', 's', 'si', 'yes', 'correto', 'confirmo', 'isso', 'isso mesmo', 'ok', 'certo', 'exato'];\nconst listaNao = ['nao', 'n', 'no', 'errado', 'incorreto', 'corrigir', 'alterar', 'mudar', 'refazer'];\n\nif (listaSim.includes(normalizado)) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'buscando_solucao',\n      descricao: registro.descricao,\n      tentativas: 0,\n      resposta: `Perfeito, ${registro.nome}! Descrição confirmada. Estou abrindo seu chamado e buscando uma solução para o seu problema...`\n    }\n  }];\n}\n\nif (listaNao.includes(normalizado)) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: '',\n      tentativas: 0,\n      resposta: 'Sem problemas! Por favor, envie novamente a descrição do seu problema com os detalhes corretos.'\n    }\n  }];\n}\n\n// Qualquer outra resposta: incrementa tentativas\nconst novasTentativas = tentativasAtuais + 1;\n\nif (novasTentativas >= 3) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: '',\n      tentativas: 0,\n      resposta: 'Como não consegui confirmar após 3 tentativas, vamos recomeçar essa etapa. Por favor, descreva novamente o seu problema.'\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    telefone: registro.telefone,\n    etapa: 'confirmando',\n    descricao: registro.descricao,\n    tentativas: novasTentativas,\n    resposta: `Não entendi sua resposta (tentativa ${novasTentativas}/3). A descrição abaixo está correta?\\n\\n\"${registro.descricao}\"\\n\\nPor favor, responda apenas SIM ou NÃO.`\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1313,7 +1312,7 @@
     },
     {
       "parameters": {
-        "jsCode": "let resposta = '';\n\nif ($('Code: Etapa Descrição').isExecuted) {\n  resposta = $('Code: Etapa Descrição').first().json.resposta;\n} else if ($('Code: Etapa Confirmar').isExecuted) {\n  resposta = $('Code: Etapa Confirmar').first().json.resposta;\n} else if ($('Code: Valida e Responde').isExecuted) {\n  // Ramo da coleta de dados (inclusive na 1ª mensagem)\n  resposta = $('Code: Valida e Responde').first().json.mensagemResposta;\n} else if ($('Verifica etapa').isExecuted) {\n  // Fallback para as etapas ainda provisórias (buscando_solucao, etc.)\n  const etapaAnterior = $('Verifica etapa').first().json.etapa;\n  resposta = `Estava na etapa ${etapaAnterior} e avancei para a próxima.`;\n}\n\nreturn [{\n  json: {\n    resposta: resposta || 'Mensagem processada.'\n  }\n}];"
+        "jsCode": "let resposta = '';\n\n// 1. Tenta pegar a resposta da etapa \"descrevendo_ocorrencia\"\ntry {\n  const saidaDescricao = $('Code: Etapa Descrição').first();\n  if (saidaDescricao && saidaDescricao.json.resposta) {\n    resposta = saidaDescricao.json.resposta;\n  }\n} catch (erro) {\n  // Este ramo não foi executado nesta rodada\n}\n\n// 2. Se ainda não achou, tenta pegar da etapa \"confirmando\"\nif (!resposta) {\n  try {\n    const saidaConfirmar = $('Code: Etapa Confirmar').first();\n    if (saidaConfirmar && saidaConfirmar.json.resposta) {\n      resposta = saidaConfirmar.json.resposta;\n    }\n  } catch (erro) {\n    // Este ramo não foi executado nesta rodada\n  }\n}\n\n// 3. Se ainda não achou, tenta pegar da etapa \"coletando_dados\"\nif (!resposta) {\n  try {\n    const saidaColeta = $('Code: Valida e Responde').first();\n    if (saidaColeta && saidaColeta.json.mensagemResposta) {\n      resposta = saidaColeta.json.mensagemResposta;\n    }\n  } catch (erro) {\n    // Este ramo não foi executado nesta rodada\n  }\n}\n\n// 4. Fallback: etapas que ainda usam resposta provisória (buscando_solucao, etc.)\nif (!resposta) {\n  try {\n    const saidaSwitch = $('Verifica etapa').first();\n    if (saidaSwitch && saidaSwitch.json.etapa) {\n      resposta = `Estava na etapa ${saidaSwitch.json.etapa} e avancei para a próxima.`;\n    }\n  } catch (erro) {\n    // O Switch não foi executado\n  }\n}\n\n// 5. Retorna sempre um objeto padronizado com o campo \"resposta\"\nreturn [\n  {\n    json: {\n      resposta: resposta || 'Mensagem processada.'\n    }\n  }\n];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1323,21 +1322,6 @@
       ],
       "id": "a9231af6-5de8-4e89-9168-54e2f5cb8ad4",
       "name": "Montar Resposta"
-    },
-    {
-      "parameters": {
-        "respondWith": "text",
-        "responseBody": "={{ $json.resposta }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        2672,
-        -240
-      ],
-      "id": "1037c222-b5fb-492b-a744-4320709e1375",
-      "name": "Respond to Webhook"
     },
     {
       "parameters": {
@@ -1367,7 +1351,7 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        2880,
+        2640,
         -240
       ],
       "id": "d52712ae-012b-4ee1-b00a-07e5ffe7d7f0",
@@ -1443,7 +1427,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// 1. Pega dados atuais da tabela (de 'Verifica etapa' se já existia, ou de 'Insert row' se é novo)\n/** @type {any} */\nlet registroAtual = {};\nlet primeiraMensagem = false;\n\ntry {\n  registroAtual = $('Verifica etapa').first().json;\n} catch (e) {\n  registroAtual = $('cadastro -> coletando_dados').first().json;\n  primeiraMensagem = true;\n}\n\nconst itemEntrada = $input.first().json || {};\nconst respostaBruta = itemEntrada.text || itemEntrada.output || '{}';\n\n// 2. Limpa blocos de markdown caso o modelo ignore o prompt\nconst textoLimpo = String(respostaBruta)\n  .replace(/```json/gi, '')\n  .replace(/```/g, '')\n  .trim();\n\n/** @type {any} */\nlet extraido = { nome: null, email: null, celular: null };\ntry {\n  const parsed = JSON.parse(textoLimpo);\n  if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {\n    extraido = parsed;\n  }\n} catch (e) {\n  // Mantém valores nulos se o JSON for inválido ou a IA falhar\n}\n\n// 3. Regex simples para validação\nconst regexEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst emailValido = (typeof extraido.email === 'string' && regexEmail.test(extraido.email.trim()))\n  ? extraido.email.trim().toLowerCase()\n  : null;\n\nconst celularNumeros = (typeof extraido.celular === 'string' || typeof extraido.celular === 'number')\n  ? String(extraido.celular).replace(/\\D/g, '')\n  : '';\nconst celularValido = (celularNumeros.length >= 10 && celularNumeros.length <= 13)\n  ? celularNumeros\n  : null;\n\nconst nomeBruto = typeof extraido.nome === 'string' ? extraido.nome.trim() : '';\nconst nomeValido = nomeBruto.length >= 2 ? nomeBruto : null;\n\n// 4. Mescla: só atualiza se a IA extraiu algo válido; caso contrário mantém o da tabela\nconst nomeFinal = nomeValido || registroAtual.nome || null;\nconst emailFinal = emailValido || registroAtual.email || null;\nconst celularFinal = celularValido || registroAtual.celular || null;\n\n// 5. Verifica o que ainda falta\nconst faltando = [];\nif (!nomeFinal) faltando.push('seu nome completo');\nif (!emailFinal) faltando.push('seu e-mail');\nif (!celularFinal) faltando.push('seu número de celular com DDD');\n\nconst completo = faltando.length === 0;\n\n// 6. Monta resposta inteligente (com saudação na 1ª mensagem)\nconst saudacao = primeiraMensagem ? 'Olá! Seja bem-vindo ao suporte. ' : '';\nconst dicaAudio = primeiraMensagem ? ' (se preferir, você também pode enviar por áudio)' : '';\n\nconst mensagemResposta = completo\n  ? `${saudacao}Obrigado, ${nomeFinal}! Agora, por favor, descreva qual é a sua ocorrência ou problema.`\n  : `${saudacao}Para continuarmos, preciso que me informe: ${faltando.join(', ')}${dicaAudio}.`;\n\nreturn [{\n  json: {\n    telefone: registroAtual.telefone || $('Normalizar entrada').first().json.telefone,\n    nome: nomeFinal,\n    email: emailFinal,\n    celular: celularFinal,\n    completo,\n    mensagemResposta\n  }\n}];"
+        "jsCode": "// 1. Pega dados atuais da tabela (de 'Verifica etapa' se já existia, ou de 'Insert row' se é novo)\n/** @type {any} */\nlet registroAtual = {};\nlet primeiraMensagem = false;\n\ntry {\n  registroAtual = $('Verifica etapa').first().json;\n} catch (e) {\n  registroAtual = $('cadastro -> coletando_dados').first().json;\n  primeiraMensagem = true;\n}\n\nconst itemEntrada = $input.first().json || {};\nconst respostaBruta = itemEntrada.text || itemEntrada.output || '{}';\n\n// 2. Limpa blocos de markdown caso o modelo ignore o prompt\nconst textoLimpo = String(respostaBruta)\n  .replace(/```json/gi, '')\n  .replace(/```/g, '')\n  .trim();\n\n/** @type {any} */\nlet extraido = { nome: null, email: null, celular: null };\ntry {\n  const parsed = JSON.parse(textoLimpo);\n  if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {\n    extraido = parsed;\n  }\n} catch (e) {\n  // Mantém valores nulos se o JSON for inválido ou a IA falhar\n}\n\n// 3. Regex simples para validação e formatação do nome\nconst regexEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst emailValido = (typeof extraido.email === 'string' && regexEmail.test(extraido.email.trim()))\n  ? extraido.email.trim().toLowerCase()\n  : null;\n\nconst celularNumeros = (typeof extraido.celular === 'string' || typeof extraido.celular === 'number')\n  ? String(extraido.celular).replace(/\\D/g, '')\n  : '';\nconst celularValido = (celularNumeros.length >= 10 && celularNumeros.length <= 13)\n  ? celularNumeros\n  : null;\n\nconst nomeBruto = typeof extraido.nome === 'string' ? extraido.nome.trim() : '';\nconst nomeFormatado = nomeBruto\n  .toLowerCase()\n  .replace(/(?:^|\\s)\\S/g, (letra) => letra.toUpperCase())\n  .replace(/\\b(Da|De|Do|Das|Dos|E)\\b/g, (prep) => prep.toLowerCase());\nconst nomeValido = nomeFormatado.length >= 2 ? nomeFormatado : null;\n\n// 4. Mescla: só atualiza se a IA extraiu algo válido; caso contrário mantém o da tabela\nconst nomeFinal = nomeValido || registroAtual.nome || null;\nconst emailFinal = emailValido || registroAtual.email || null;\nconst celularFinal = celularValido || registroAtual.celular || null;\n\n// 5. Verifica o que ainda falta\nconst faltando = [];\nif (!nomeFinal) faltando.push('seu nome completo');\nif (!emailFinal) faltando.push('seu e-mail');\nif (!celularFinal) faltando.push('seu número de celular com DDD');\n\nconst completo = faltando.length === 0;\n\n// 6. Monta resposta inteligente (com saudação na 1ª mensagem e resumo ao concluir)\nconst saudacao = primeiraMensagem ? 'Olá! Seja bem-vindo ao suporte. ' : '';\nconst dicaAudio = primeiraMensagem ? ' (se preferir, você também pode enviar por áudio)' : '';\n\nconst mensagemResposta = completo\n  ? `${saudacao}Cadastro concluído! Registrei:\\n• Nome: ${nomeFinal}\\n• E-mail: ${emailFinal}\\n• Celular: ${celularFinal}\\n\\nAgora, por favor, descreva qual é a sua ocorrência ou problema (por texto ou áudio).`\n  : `${saudacao}Para continuarmos, preciso que me informe: ${faltando.join(', ')}${dicaAudio}.`;\n\nreturn [{\n  json: {\n    telefone: registroAtual.telefone || $('Normalizar entrada').first().json.telefone,\n    nome: nomeFinal,\n    email: emailFinal,\n    celular: celularFinal,\n    completo,\n    mensagemResposta\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1453,6 +1437,130 @@
       ],
       "id": "a0f699e9-a117-475f-9dc3-076706002b4a",
       "name": "Code: Valida e Responde"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "a1423750-6bbd-4170-adc0-2c439595b850",
+              "leftValue": "={{ $('Normalizar entrada').item.json.tipo }}",
+              "rightValue": "audio",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        -800,
+        -16
+      ],
+      "id": "61fa86ee-7024-4d92-ac4d-08ef9b24b072",
+      "name": "audio?"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/chat/getBase64FromMediaMessage/suporte",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  JSON.stringify({\n    message: {\n      key: {\n        id: $('Normalizar entrada').first().json.media.messageId\n      }\n    },\n    convertToMp4: false\n  })\n}}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -576,
+        -112
+      ],
+      "id": "06dbc29d-19d9-4653-9986-f781091d843f",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sQaEvCl3ZHTxHUBf",
+          "name": "Header Auth account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "base64",
+        "options": {
+          "fileName": "audio.ogg",
+          "mimeType": "audio/ogg"
+        }
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.2,
+      "position": [
+        -400,
+        -112
+      ],
+      "id": "ea4a5223-c607-47e9-82ca-440816082cb7",
+      "name": "Convert to File",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const entrada = $('Normalizar entrada').first().json;\nlet texto = entrada.texto || '';\n\nif (entrada.tipo === 'audio') {\n  const resGemini = $input.first().json || {};\n  // O nó nativo do Gemini costuma devolver o texto em content.parts[0].text ou text\n  const transcricao =\n    resGemini?.content?.parts?.[0]?.text ||\n    resGemini?.text ||\n    resGemini?.output ||\n    '';\n  texto = String(transcricao).trim();\n  // Limpa chaves residuais caso o Gemini envolva pontuação ditada como { \"teste\" }\n  texto = texto.replace(/\\{\\s*([^}]+?)\\s*\\}/g, '$1').trim();\n\n}\n\nreturn [{\n  json: {\n    telefone: entrada.telefone,\n    origem: entrada.origem,\n    jid_resposta: entrada.jid_resposta,\n    tipo: entrada.tipo,\n    texto\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        16,
+        0
+      ],
+      "id": "a820d4f4-ff3f-464d-8024-68045be598bc",
+      "name": "Code: Texto final"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-3.5-flash-lite",
+          "mode": "list",
+          "cachedResultName": "Gemini 3.5 Flash Lite"
+        },
+        "text": "Transcreva fielmente este áudio em português do Brasil, devolvendo apenas o texto transcrito.\nRegras obrigatórias:\n- Não use chaves {}, colchetes [] nem parênteses () para anotações ou descrições de som.\n- Se o falante ditar pontuação (como \"dois pontos\", \"vírgula\", \"ponto final\", \"abre aspas\", \"fecha aspas\", \"interrogação\"), converta diretamente para o símbolo correspondente (: , . \" ?).\n- Se o falante soletrar uma palavra ou nome letra por letra (por exemplo, \"a, n, t, h, o, n, n, y\"), junte as letras formando a palavra correta.\n- Converta \"arroba\" para @ e \"ponto\" (em e-mails ou sites) para . sem espaços.\n- Não invente nem complete nada que não tenha sido dito no áudio.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -224,
+        -112
+      ],
+      "id": "bbf33f3f-d60e-4656-8186-68a4ec8a12df",
+      "name": "Analyze audio",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4NVnY6ggyAhUb9IH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "onError": "continueRegularOutput"
     }
   ],
   "pinData": {},
@@ -1650,11 +1758,12 @@
       "main": [
         [
           {
-            "node": "Get row(s)",
+            "node": "audio?",
             "type": "main",
             "index": 0
           }
-        ]
+        ],
+        []
       ]
     },
     "Code: Etapa Descrição": {
@@ -1680,17 +1789,6 @@
       ]
     },
     "Montar Resposta": {
-      "main": [
-        [
-          {
-            "node": "Respond to Webhook",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Respond to Webhook": {
       "main": [
         [
           {
@@ -1759,6 +1857,68 @@
           }
         ]
       ]
+    },
+    "audio?": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Code: Texto final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Analyze audio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Texto final": {
+      "main": [
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze audio": {
+      "main": [
+        [
+          {
+            "node": "Code: Texto final",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -1766,7 +1926,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "448a44fc-cda9-4357-9ae7-0f04755c5831",
+  "versionId": "362be1c8-764b-477c-9783-caf254314e6b",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "bf7c506b82fc00b913b1a1ed84b6a4ee907e1beec5ef639cf9f7adb630ffc9cc"
