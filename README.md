@@ -41,7 +41,7 @@ Workflow em **n8n** que implementa uma máquina de estados para atendimento via 
 2. Crie uma nova instância usando o canal **Baileys** com o nome exato **`suporte`** (o nó de envio do n8n aponta para `/message/sendText/suporte`).
 3. Gere o QR Code e conecte um número de WhatsApp (*Aparelhos conectados > Conectar um aparelho*).
 4. Dentro da instância **`suporte`**, acesse **Events > Webhook**, ative o webhook e configure:
-   * **URL:** `http://host.docker.internal:8080/webhook/atendimento` *(ou o path de produção do workflow ativo)*.
+   * **URL:** `http://host.docker.internal:5678/webhook/atendimento` *(ou o path de produção do workflow ativo)*.
    * **Webhook by Events:** Desativado (`false`).
    * **Events:** Marque apenas **`MESSAGES_UPSERT`** e salve.
 
