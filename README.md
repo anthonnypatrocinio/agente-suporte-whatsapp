@@ -41,7 +41,7 @@ Workflow em **n8n** que implementa uma máquina de estados para atendimento via 
 2. Crie uma nova instância usando o canal **Baileys** com o nome exato **`suporte`** (o nó de envio do n8n aponta para `/message/sendText/suporte`).
 3. Gere o QR Code e conecte um número de WhatsApp (*Aparelhos conectados > Conectar um aparelho*).
 4. Dentro da instância **`suporte`**, acesse **Events > Webhook**, ative o webhook e configure:
-   * **URL:** `http://host.docker.internal:5678/webhook/atendimento` *(ou o path de produção do workflow ativo)*.
+   * **URL:** `http://host.docker.internal:5678/webhook/atendimento`
    * **Webhook by Events:** Desativado (`false`).
    * **Events:** Marque apenas **`MESSAGES_UPSERT`** e salve.
 
@@ -64,7 +64,7 @@ O arquivo JSON do workflow referencia internamente a Data table **`conversas`** 
 | `email` | `String` | E-mail coletado do usuário. |
 | `celular` | `String` | Telefone de contato informado. |
 | `descricao` | `String` | Descrição do problema ou solicitação. |
-| `tentativas` | `Number` | Contador de tentativas de validação. |
+| `tentativas` | `Number` | Contador de tentativas de validação (reseta para `0` ao avançar ou refazer etapa; retorna à descrição após 3 respostas inválidas na confirmação). |
 | `atualizado_em` | `Date` | Data e hora da última interação. |
 
 ---
@@ -84,13 +84,28 @@ O arquivo JSON do workflow referencia internamente a Data table **`conversas`** 
 
 ---
 
-## 5. Como Testar
+## 5. Fluxo de Etapas Implementado
+
+1. **Normalização e Filtros (`Normalizar entrada`):** Padroniza payloads do WhatsApp (Evolution API) e Postman para o formato `{ origem, telefone, jid_resposta, tipo, texto, media }`, ignorando mensagens próprias (`fromMe`), grupos (`@g.us`), listas de transmissão (`@broadcast`) e canais (`@newsletter`).
+2. **Coleta de Dados (`coletando_dados`):** Utiliza o Gemini para extrair `nome`, `email` e `celular` de forma incremental (inclusive já na primeira mensagem), validando formatos sem sobrescrever dados já salvos.
+3. **Descrição da Ocorrência (`descrevendo_ocorrencia`):** Valida se o relato possui detalhes suficientes (mínimo de 10 caracteres), grava em `descricao` e solicita confirmação ao usuário.
+4. **Confirmação (`confirmando`):** Reconhece respostas normalizadas de **SIM** (avança para `buscando_solucao`) ou **NÃO** (limpa `descricao` e retorna para `descrevendo_ocorrencia`), controlando tentativas inválidas para evitar loops.
+
+---
+
+## 6. Como Testar
 
 * **Via WhatsApp:** Envie mensagens de outro número para o WhatsApp conectado na instância `suporte`.
-* **Via Postman:** Envie requisições `POST` para a URL de produção do Webhook (`http://localhost:5678/webhook/...`):
+* **Via Postman:** Envie requisições `POST` para `http://localhost:5678/webhook/atendimento`:
   ```json
   {
     "telefone": "5563999990001",
     "mensagem": "Oi, sou Ana Souza, ana@email.com"
   }
   ```
+
+### Roteiro de Validação
+1. **Cadastro:** Envie dados parciais ou completos → completa `nome`, `email` e `celular` e avança para `descrevendo_ocorrencia`.
+2. **Descrição curta:** Envie `"ajuda"` → solicita mais detalhes e mantém na mesma etapa.
+3. **Descrição válida:** Envie o relato do problema → grava `descricao`, muda para `confirmando` e repete o texto pedindo `SIM` ou `NÃO`.
+4. **Confirmação:** Envie `"talvez"` (incrementa `tentativas`), `"não"` (volta para `descrevendo_ocorrencia`) ou `"sim"` (avança para `buscando_solucao`).

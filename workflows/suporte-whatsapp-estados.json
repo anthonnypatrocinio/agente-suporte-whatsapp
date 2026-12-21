@@ -49,40 +49,6 @@
     },
     {
       "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 4
-          },
-          "conditions": [
-            {
-              "id": "67aa5f8a-2000-45d4-9925-77a48c1bf8d0",
-              "leftValue": "={{ $json.telefone }}",
-              "rightValue": "",
-              "operator": {
-                "type": "string",
-                "operation": "notEmpty",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.4,
-      "position": [
-        448,
-        0
-      ],
-      "id": "883110e5-a51f-4922-a9bd-6767ddf2c5cd",
-      "name": "If"
-    },
-    {
-      "parameters": {
         "operation": "update",
         "dataTableId": {
           "__rl": true,
@@ -103,7 +69,8 @@
           "mappingMode": "defineBelow",
           "value": {
             "atualizado_em": "={{ $now }}",
-            "etapa": "confirmando"
+            "etapa": "={{ $json.etapa }}",
+            "descricao": "={{ $json.descricao }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -165,7 +132,7 @@
               "display": true,
               "type": "string",
               "readOnly": false,
-              "removed": true
+              "removed": false
             },
             {
               "id": "tentativas",
@@ -196,7 +163,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1152,
+        1616,
         -192
       ],
       "id": "73a723cc-2c8f-4196-8f2b-bac2d0e08c15",
@@ -224,7 +191,9 @@
           "mappingMode": "defineBelow",
           "value": {
             "atualizado_em": "={{ $now }}",
-            "etapa": "buscando_solucao"
+            "etapa": "={{ $json.etapa }}",
+            "descricao": "={{ $json.descricao }}",
+            "tentativas": "={{ $json.tentativas }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -286,7 +255,7 @@
               "display": true,
               "type": "string",
               "readOnly": false,
-              "removed": true
+              "removed": false
             },
             {
               "id": "tentativas",
@@ -296,7 +265,7 @@
               "display": true,
               "type": "number",
               "readOnly": false,
-              "removed": true
+              "removed": false
             },
             {
               "id": "atualizado_em",
@@ -317,7 +286,7 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1152,
+        1616,
         -32
       ],
       "id": "0db9478f-8200-4713-863b-1497b2ff5178",
@@ -438,8 +407,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1152,
-        128
+        1488,
+        144
       ],
       "id": "19755bc4-5f64-44fc-b9a3-e16d0bbe9ebe",
       "name": "buscando_solucao -> avaliando_resposta"
@@ -559,8 +528,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1152,
-        288
+        1488,
+        304
       ],
       "id": "6a84ecfc-2e32-414d-a4ab-a13bff6976f1",
       "name": "avaliando_resposta -> finalizado"
@@ -680,8 +649,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1152,
-        448
+        1488,
+        464
       ],
       "id": "8f39ab09-5a62-4729-910c-6148957efc7c",
       "name": "finalizado -> finalizado"
@@ -840,21 +809,6 @@
       ],
       "id": "fc527a86-be28-43ab-96ac-6c11cae00842",
       "name": "Verifica etapa"
-    },
-    {
-      "parameters": {
-        "respondWith": "text",
-        "responseBody": "=Estava na etapa {{ $('Verifica etapa').item.json.etapa }} e avancei para a próxima.",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        2416,
-        -32
-      ],
-      "id": "1142278f-080c-479d-8469-e3f67d00c282",
-      "name": "Mensagem de resposta (Por etapa)"
     },
     {
       "parameters": {
@@ -1025,53 +979,6 @@
     },
     {
       "parameters": {
-        "jsCode": "// 1. Pega dados atuais da tabela (de 'Verifica etapa' se já existia, ou de 'Insert row' se é novo)\n/** @type {any} */\nlet registroAtual = {};\nlet primeiraMensagem = false;\n\ntry {\n  registroAtual = $('Verifica etapa').first().json;\n} catch (e) {\n  registroAtual = $('cadastro -> coletando_dados').first().json;\n  primeiraMensagem = true;\n}\n\nconst itemEntrada = $input.first().json || {};\nconst respostaBruta = itemEntrada.text || itemEntrada.output || '{}';\n\n// 2. Limpa blocos de markdown caso o modelo ignore o prompt\nconst textoLimpo = String(respostaBruta)\n  .replace(/```json/gi, '')\n  .replace(/```/g, '')\n  .trim();\n\n/** @type {any} */\nlet extraido = { nome: null, email: null, celular: null };\ntry {\n  const parsed = JSON.parse(textoLimpo);\n  if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {\n    extraido = parsed;\n  }\n} catch (e) {\n  // Mantém valores nulos se o JSON for inválido ou a IA falhar\n}\n\n// 3. Regex simples para validação\nconst regexEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst emailValido = (typeof extraido.email === 'string' && regexEmail.test(extraido.email.trim()))\n  ? extraido.email.trim().toLowerCase()\n  : null;\n\nconst celularNumeros = (typeof extraido.celular === 'string' || typeof extraido.celular === 'number')\n  ? String(extraido.celular).replace(/\\D/g, '')\n  : '';\nconst celularValido = (celularNumeros.length >= 10 && celularNumeros.length <= 13)\n  ? celularNumeros\n  : null;\n\nconst nomeBruto = typeof extraido.nome === 'string' ? extraido.nome.trim() : '';\nconst nomeValido = nomeBruto.length >= 2 ? nomeBruto : null;\n\n// 4. Mescla: só atualiza se a IA extraiu algo válido; caso contrário mantém o da tabela\nconst nomeFinal = nomeValido || registroAtual.nome || null;\nconst emailFinal = emailValido || registroAtual.email || null;\nconst celularFinal = celularValido || registroAtual.celular || null;\n\n// 5. Verifica o que ainda falta\nconst faltando = [];\nif (!nomeFinal) faltando.push('seu nome completo');\nif (!emailFinal) faltando.push('seu e-mail');\nif (!celularFinal) faltando.push('seu número de celular com DDD');\n\nconst completo = faltando.length === 0;\n\n// 6. Monta resposta inteligente (com saudação na 1ª mensagem)\nconst saudacao = primeiraMensagem ? 'Olá! Seja bem-vindo ao suporte. ' : '';\nconst dicaAudio = primeiraMensagem ? ' (se preferir, você também pode enviar por áudio)' : '';\n\nconst mensagemResposta = completo\n  ? `${saudacao}Obrigado, ${nomeFinal}! Agora, por favor, descreva qual é a sua ocorrência ou problema.`\n  : `${saudacao}Para continuarmos, preciso que me informe: ${faltando.join(', ')}${dicaAudio}.`;\n\nreturn [{\n  json: {\n    telefone: registroAtual.telefone || $('Normalizar entrada').first().json.telefone,\n    nome: nomeFinal,\n    email: emailFinal,\n    celular: celularFinal,\n    completo,\n    mensagemResposta\n  }\n}];"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        1504,
-        -480
-      ],
-      "id": "a0f699e9-a117-475f-9dc3-076706002b4a",
-      "name": "Code"
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 4
-          },
-          "conditions": [
-            {
-              "id": "53b0331e-c476-4aeb-b866-761c05a0a0c8",
-              "leftValue": "={{ $('Code').item.json.completo }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.if",
-      "typeVersion": 2.4,
-      "position": [
-        1952,
-        -480
-      ],
-      "id": "4ad74c99-5291-4678-80c6-6ccb351705b2",
-      "name": "If (2)"
-    },
-    {
-      "parameters": {
         "operation": "update",
         "dataTableId": {
           "__rl": true,
@@ -1185,8 +1092,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        2160,
-        -576
+        2176,
+        -560
       ],
       "id": "ae659101-0c91-43bb-8a26-eb5109e8bd2c",
       "name": "coletando_dados -> descrevendo_ocorrencia"
@@ -1307,21 +1214,6 @@
     },
     {
       "parameters": {
-        "respondWith": "text",
-        "responseBody": "={{ $('Code').item.json.mensagemResposta }}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.respondToWebhook",
-      "typeVersion": 1.5,
-      "position": [
-        2416,
-        -464
-      ],
-      "id": "595c7700-d1e0-492d-951f-18239c498eac",
-      "name": "Mensagem de resposta (coletando_dados)"
-    },
-    {
-      "parameters": {
         "jsCode": "const body = $input.first().json.body || {};\n\n// 1. Caminho Postman\nconst isEvolution = Boolean(body.data && body.data.key);\n\nif (!isEvolution) {\n  const telefone = String(body.telefone || '').replace(/\\D/g, '');\n  return [{\n    json: {\n      ignorar: !telefone,\n      origem: 'postman',\n      telefone,\n      jid_resposta: null,\n      tipo: 'texto',\n      texto: String(body.mensagem || '').trim(),\n      media: null\n    }\n  }];\n}\n\n// 2. Caminho Evolution API\nconst key = body.data.key || {};\nconst remoteJid = String(key.remoteJid || '');\nconst remoteJidAlt = String(key.remoteJidAlt || '');\nconst fromMe = Boolean(key.fromMe);\n\n// Descarta mensagens próprias, grupos, listas de transmissão (@broadcast) e canais (@newsletter)\nconst isConversaNaoSuportada =\n  remoteJid.endsWith('@g.us') ||\n  remoteJid.endsWith('@broadcast') ||\n  remoteJid.endsWith('@newsletter') ||\n  remoteJid === 'status@broadcast';\n\nif (fromMe || isConversaNaoSuportada || !remoteJid) {\n  return [{ json: { ignorar: true } }];\n}\n\n// Resolve telefone real (prioriza remoteJidAlt quando remoteJid vier como @lid)\nconst jidNumero = remoteJidAlt.includes('@s.whatsapp.net') ? remoteJidAlt : remoteJid;\nconst telefone = jidNumero.split('@')[0].replace(/\\D/g, '');\n\n// Exige telefone não vazio antes de prosseguir\nif (!telefone) {\n  return [{ json: { ignorar: true } }];\n}\n\n// 3. Identifica tipo de mensagem e extrai conteúdo/mídia\nconst msg = body.data.message || {};\nconst msgType = body.data.messageType || '';\n\nlet tipo = 'outro';\nlet texto = '';\nlet media = null;\n\nif (msgType === 'conversation' || msgType === 'extendedTextMessage' || msg.conversation || msg.extendedTextMessage) {\n  tipo = 'texto';\n  texto = (msg.conversation || msg.extendedTextMessage?.text || '').trim();\n} else if (msgType === 'audioMessage' || msg.audioMessage) {\n  tipo = 'audio';\n  media = { messageId: key.id, mimetype: msg.audioMessage?.mimetype || 'audio/ogg' };\n} else if (msgType === 'imageMessage' || msg.imageMessage) {\n  tipo = 'imagem';\n  texto = (msg.imageMessage?.caption || '').trim();\n  media = { messageId: key.id, mimetype: msg.imageMessage?.mimetype || 'image/jpeg' };\n}\n\nreturn [{\n  json: {\n    ignorar: false,\n    origem: 'evolution',\n    telefone,\n    jid_resposta: jidNumero,\n    tipo,\n    texto,\n    media\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
@@ -1369,6 +1261,86 @@
     },
     {
       "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/message/sendText/suporte",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  JSON.stringify({\n    number: $('Normalizar entrada').first().json.jid_resposta,\n    text: $('Montar Resposta').first().json.resposta\n  })\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3088,
+        -256
+      ],
+      "id": "2795eb17-9346-42d0-b82e-2180dde01a02",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sQaEvCl3ZHTxHUBf",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const registro = $('Verifica etapa').first().json;\nconst entrada = $('Normalizar entrada').first().json;\nconst texto = (entrada.texto || '').trim();\n\n// Valida se a mensagem tem conteúdo suficiente (ex: >= 10 caracteres)\nconst valida = texto.length >= 10;\n\nif (!valida) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: registro.descricao || '',\n      resposta: 'Por favor, descreva o seu problema ou solicitação com mais detalhes (em texto) para que eu possa registrar corretamente.'\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    telefone: registro.telefone,\n    etapa: 'confirmando',\n    descricao: texto,\n    resposta: `Entendi: \"${texto}\"\\n\\nEstá correto? Responda SIM para confirmar ou NÃO para descrever novamente.`\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        -192
+      ],
+      "id": "654d773e-5a5c-4eff-8b2b-0416981e522f",
+      "name": "Code: Etapa Descrição"
+    },
+    {
+      "parameters": {
+        "jsCode": "const registro = $('Verifica etapa').first().json;\nconst entrada = $('Normalizar entrada').first().json;\nconst textoOriginal = (entrada.texto || '').trim();\nconst tentativasAtuais = Number(registro.tentativas || 0);\n\n// Normaliza: minúsculas, remove acentos (NFD) e remove pontuação/espaços extras\nconst normalizado = textoOriginal\n  .toLowerCase()\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^\\w\\s]/g, '')\n  .trim();\n\nconst listaSim = ['sim', 's', 'si', 'yes', 'correto', 'confirmo', 'isso', 'isso mesmo', 'ok', 'certo', 'exato'];\nconst listaNao = ['nao', 'n', 'no', 'errado', 'incorreto', 'corrigir', 'alterar', 'mudar', 'refazer'];\n\nif (listaSim.includes(normalizado)) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'buscando_solucao',\n      descricao: registro.descricao,\n      tentativas: 0,\n      resposta: `Perfeito, ${registro.nome}! Descrição confirmada. Estou abrindo seu chamado e buscando uma solução para o seu problema...`\n    }\n  }];\n}\n\nif (listaNao.includes(normalizado)) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: '',\n      tentativas: 0,\n      resposta: 'Sem problemas! Por favor, envie novamente a descrição do seu problema com os detalhes corretos.'\n    }\n  }];\n}\n\n// Qualquer outra resposta: incrementa tentativas\nconst novasTentativas = tentativasAtuais + 1;\n\nif (novasTentativas >= 3) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: '',\n      tentativas: 0,\n      resposta: 'Como não consegui confirmar após 3 tentativas, vamos recomeçar essa etapa. Por favor, descreva novamente o seu problema.'\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    telefone: registro.telefone,\n    etapa: 'confirmando',\n    descricao: registro.descricao,\n    tentativas: novasTentativas,\n    resposta: `Não entendi sua resposta (tentativa ${novasTentativas}/3). A descrição abaixo está correta?\\n\\n\"${registro.descricao}\"\\n\\nPor favor, responda apenas SIM ou NÃO.`\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        -32
+      ],
+      "id": "22e9179c-5198-4c1b-86d0-6afe41e558a2",
+      "name": "Code: Etapa Confirmar"
+    },
+    {
+      "parameters": {
+        "jsCode": "let resposta = '';\n\nif ($('Code: Etapa Descrição').isExecuted) {\n  resposta = $('Code: Etapa Descrição').first().json.resposta;\n} else if ($('Code: Etapa Confirmar').isExecuted) {\n  resposta = $('Code: Etapa Confirmar').first().json.resposta;\n} else if ($('Code: Valida e Responde').isExecuted) {\n  // Ramo da coleta de dados (inclusive na 1ª mensagem)\n  resposta = $('Code: Valida e Responde').first().json.mensagemResposta;\n} else if ($('Verifica etapa').isExecuted) {\n  // Fallback para as etapas ainda provisórias (buscando_solucao, etc.)\n  const etapaAnterior = $('Verifica etapa').first().json.etapa;\n  resposta = `Estava na etapa ${etapaAnterior} e avancei para a próxima.`;\n}\n\nreturn [{\n  json: {\n    resposta: resposta || 'Mensagem processada.'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2464,
+        -240
+      ],
+      "id": "a9231af6-5de8-4e89-9168-54e2f5cb8ad4",
+      "name": "Montar Resposta"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.resposta }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        2672,
+        -240
+      ],
+      "id": "1037c222-b5fb-492b-a744-4320709e1375",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
         "conditions": {
           "options": {
             "caseSensitive": true,
@@ -1395,37 +1367,92 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        2656,
+        2880,
         -240
       ],
       "id": "d52712ae-012b-4ee1-b00a-07e5ffe7d7f0",
-      "name": "If1"
+      "name": "Veio da evolution?"
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "http://host.docker.internal:8080/message/sendText/suporte",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={\n  \"number\": \"{{ $('Normalizar entrada').item.json.jid_resposta }}\",\n  \"text\": \"{{ $('Verifica etapa').isExecuted && $('Verifica etapa').item.json.etapa !== 'coletando_dados' ? 'Estava na etapa ' + $('Verifica etapa').item.json.etapa + ' e avancei para a próxima.' : $('Code').item.json.mensagemResposta }}\"\n}",
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "53b0331e-c476-4aeb-b866-761c05a0a0c8",
+              "leftValue": "={{ $('Code: Valida e Responde').item.json.completo }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
         "options": {}
       },
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.5,
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
       "position": [
-        2912,
-        -256
+        1952,
+        -480
       ],
-      "id": "2795eb17-9346-42d0-b82e-2180dde01a02",
-      "name": "HTTP Request",
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "sQaEvCl3ZHTxHUBf",
-          "name": "Header Auth account"
-        }
-      }
+      "id": "4ad74c99-5291-4678-80c6-6ccb351705b2",
+      "name": "Informações completas?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "67aa5f8a-2000-45d4-9925-77a48c1bf8d0",
+              "leftValue": "={{ $json.telefone }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ],
+      "id": "883110e5-a51f-4922-a9bd-6767ddf2c5cd",
+      "name": "Tem cadastro?"
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Pega dados atuais da tabela (de 'Verifica etapa' se já existia, ou de 'Insert row' se é novo)\n/** @type {any} */\nlet registroAtual = {};\nlet primeiraMensagem = false;\n\ntry {\n  registroAtual = $('Verifica etapa').first().json;\n} catch (e) {\n  registroAtual = $('cadastro -> coletando_dados').first().json;\n  primeiraMensagem = true;\n}\n\nconst itemEntrada = $input.first().json || {};\nconst respostaBruta = itemEntrada.text || itemEntrada.output || '{}';\n\n// 2. Limpa blocos de markdown caso o modelo ignore o prompt\nconst textoLimpo = String(respostaBruta)\n  .replace(/```json/gi, '')\n  .replace(/```/g, '')\n  .trim();\n\n/** @type {any} */\nlet extraido = { nome: null, email: null, celular: null };\ntry {\n  const parsed = JSON.parse(textoLimpo);\n  if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {\n    extraido = parsed;\n  }\n} catch (e) {\n  // Mantém valores nulos se o JSON for inválido ou a IA falhar\n}\n\n// 3. Regex simples para validação\nconst regexEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst emailValido = (typeof extraido.email === 'string' && regexEmail.test(extraido.email.trim()))\n  ? extraido.email.trim().toLowerCase()\n  : null;\n\nconst celularNumeros = (typeof extraido.celular === 'string' || typeof extraido.celular === 'number')\n  ? String(extraido.celular).replace(/\\D/g, '')\n  : '';\nconst celularValido = (celularNumeros.length >= 10 && celularNumeros.length <= 13)\n  ? celularNumeros\n  : null;\n\nconst nomeBruto = typeof extraido.nome === 'string' ? extraido.nome.trim() : '';\nconst nomeValido = nomeBruto.length >= 2 ? nomeBruto : null;\n\n// 4. Mescla: só atualiza se a IA extraiu algo válido; caso contrário mantém o da tabela\nconst nomeFinal = nomeValido || registroAtual.nome || null;\nconst emailFinal = emailValido || registroAtual.email || null;\nconst celularFinal = celularValido || registroAtual.celular || null;\n\n// 5. Verifica o que ainda falta\nconst faltando = [];\nif (!nomeFinal) faltando.push('seu nome completo');\nif (!emailFinal) faltando.push('seu e-mail');\nif (!celularFinal) faltando.push('seu número de celular com DDD');\n\nconst completo = faltando.length === 0;\n\n// 6. Monta resposta inteligente (com saudação na 1ª mensagem)\nconst saudacao = primeiraMensagem ? 'Olá! Seja bem-vindo ao suporte. ' : '';\nconst dicaAudio = primeiraMensagem ? ' (se preferir, você também pode enviar por áudio)' : '';\n\nconst mensagemResposta = completo\n  ? `${saudacao}Obrigado, ${nomeFinal}! Agora, por favor, descreva qual é a sua ocorrência ou problema.`\n  : `${saudacao}Para continuarmos, preciso que me informe: ${faltando.join(', ')}${dicaAudio}.`;\n\nreturn [{\n  json: {\n    telefone: registroAtual.telefone || $('Normalizar entrada').first().json.telefone,\n    nome: nomeFinal,\n    email: emailFinal,\n    celular: celularFinal,\n    completo,\n    mensagemResposta\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1504,
+        -480
+      ],
+      "id": "a0f699e9-a117-475f-9dc3-076706002b4a",
+      "name": "Code: Valida e Responde"
     }
   ],
   "pinData": {},
@@ -1445,25 +1472,7 @@
       "main": [
         [
           {
-            "node": "If",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "If": {
-      "main": [
-        [
-          {
-            "node": "Verifica etapa",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "cadastro -> coletando_dados",
+            "node": "Tem cadastro?",
             "type": "main",
             "index": 0
           }
@@ -1474,7 +1483,7 @@
       "main": [
         [
           {
-            "node": "Mensagem de resposta (Por etapa)",
+            "node": "Montar Resposta",
             "type": "main",
             "index": 0
           }
@@ -1485,7 +1494,7 @@
       "main": [
         [
           {
-            "node": "Mensagem de resposta (Por etapa)",
+            "node": "Montar Resposta",
             "type": "main",
             "index": 0
           }
@@ -1496,7 +1505,7 @@
       "main": [
         [
           {
-            "node": "Mensagem de resposta (Por etapa)",
+            "node": "Montar Resposta",
             "type": "main",
             "index": 0
           }
@@ -1507,7 +1516,7 @@
       "main": [
         [
           {
-            "node": "Mensagem de resposta (Por etapa)",
+            "node": "Montar Resposta",
             "type": "main",
             "index": 0
           }
@@ -1518,7 +1527,7 @@
       "main": [
         [
           {
-            "node": "Mensagem de resposta (Por etapa)",
+            "node": "Montar Resposta",
             "type": "main",
             "index": 0
           }
@@ -1536,14 +1545,14 @@
         ],
         [
           {
-            "node": "descrevendo_ocorrencia -> confirmando",
+            "node": "Code: Etapa Descrição",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "confirmando -> buscando_solucao",
+            "node": "Code: Etapa Confirmar",
             "type": "main",
             "index": 0
           }
@@ -1586,7 +1595,7 @@
       "main": [
         [
           {
-            "node": "Code",
+            "node": "Code: Valida e Responde",
             "type": "main",
             "index": 0
           }
@@ -1597,36 +1606,7 @@
       "main": [
         [
           {
-            "node": "If (2)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Code": {
-      "main": [
-        [
-          {
-            "node": "Update row(s)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "If (2)": {
-      "main": [
-        [
-          {
-            "node": "coletando_dados -> descrevendo_ocorrencia",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Mensagem de resposta (coletando_dados)",
+            "node": "Informações completas?",
             "type": "main",
             "index": 0
           }
@@ -1637,7 +1617,7 @@
       "main": [
         [
           {
-            "node": "Mensagem de resposta (coletando_dados)",
+            "node": "Montar Resposta",
             "type": "main",
             "index": 0
           }
@@ -1677,33 +1657,103 @@
         ]
       ]
     },
-    "Mensagem de resposta (coletando_dados)": {
+    "Code: Etapa Descrição": {
       "main": [
         [
           {
-            "node": "If1",
+            "node": "descrevendo_ocorrencia -> confirmando",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Mensagem de resposta (Por etapa)": {
+    "Code: Etapa Confirmar": {
       "main": [
         [
           {
-            "node": "If1",
+            "node": "confirmando -> buscando_solucao",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "If1": {
+    "Montar Resposta": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Respond to Webhook": {
+      "main": [
+        [
+          {
+            "node": "Veio da evolution?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Veio da evolution?": {
       "main": [
         [
           {
             "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Informações completas?": {
+      "main": [
+        [
+          {
+            "node": "coletando_dados -> descrevendo_ocorrencia",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem cadastro?": {
+      "main": [
+        [
+          {
+            "node": "Verifica etapa",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "cadastro -> coletando_dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Valida e Responde": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)",
             "type": "main",
             "index": 0
           }
@@ -1716,7 +1766,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "de164f11-1d90-47bc-88dd-9230879b1a1f",
+  "versionId": "448a44fc-cda9-4357-9ae7-0f04755c5831",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "bf7c506b82fc00b913b1a1ed84b6a4ee907e1beec5ef639cf9f7adb630ffc9cc"
