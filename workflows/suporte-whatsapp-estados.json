@@ -293,261 +293,6 @@
     },
     {
       "parameters": {
-        "operation": "update",
-        "dataTableId": {
-          "__rl": true,
-          "value": "J0GKoUppbfg3aNYU",
-          "mode": "list",
-          "cachedResultName": "conversas",
-          "cachedResultUrl": "/projects/qEYI0dDuW3QzakRC/datatables/J0GKoUppbfg3aNYU"
-        },
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "telefone",
-              "keyValue": "={{ $json.telefone }}"
-            }
-          ]
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "atualizado_em": "={{ $now.toISO() }}",
-            "etapa": "avaliando_resposta"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "telefone",
-              "displayName": "telefone",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "etapa",
-              "displayName": "etapa",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "nome",
-              "displayName": "nome",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "email",
-              "displayName": "email",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "celular",
-              "displayName": "celular",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "descricao",
-              "displayName": "descricao",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "tentativas",
-              "displayName": "tentativas",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "number",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "atualizado_em",
-              "displayName": "atualizado_em",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "dateTime",
-              "readOnly": false,
-              "removed": false
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        1584,
-        336
-      ],
-      "id": "19755bc4-5f64-44fc-b9a3-e16d0bbe9ebe",
-      "name": "buscando_solucao -> avaliando_resposta"
-    },
-    {
-      "parameters": {
-        "operation": "update",
-        "dataTableId": {
-          "__rl": true,
-          "value": "J0GKoUppbfg3aNYU",
-          "mode": "list",
-          "cachedResultName": "conversas",
-          "cachedResultUrl": "/projects/qEYI0dDuW3QzakRC/datatables/J0GKoUppbfg3aNYU"
-        },
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "telefone",
-              "keyValue": "={{ $json.telefone }}"
-            }
-          ]
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "atualizado_em": "={{ $now.toISO() }}",
-            "etapa": "coletando_dados",
-            "tentativas": 0,
-            "descricao": "={{\"\"}}",
-            "protocolo": "={{ \"\" }}"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "telefone",
-              "displayName": "telefone",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "etapa",
-              "displayName": "etapa",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "nome",
-              "displayName": "nome",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "email",
-              "displayName": "email",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "celular",
-              "displayName": "celular",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "descricao",
-              "displayName": "descricao",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "tentativas",
-              "displayName": "tentativas",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "number",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "atualizado_em",
-              "displayName": "atualizado_em",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "dateTime",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "protocolo",
-              "displayName": "protocolo",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        992,
-        592
-      ],
-      "id": "8f39ab09-5a62-4729-910c-6148957efc7c",
-      "name": "finalizado -> finalizado"
-    },
-    {
-      "parameters": {
         "rules": {
           "values": [
             {
@@ -609,29 +354,6 @@
                     "id": "0a320a32-b364-40e0-8468-6f5aae78d70a",
                     "leftValue": "={{ $json.etapa }}",
                     "rightValue": "confirmando",
-                    "operator": {
-                      "type": "string",
-                      "operation": "equals",
-                      "name": "filter.operator.equals"
-                    }
-                  }
-                ],
-                "combinator": "and"
-              }
-            },
-            {
-              "conditions": {
-                "options": {
-                  "caseSensitive": true,
-                  "leftValue": "",
-                  "typeValidation": "strict",
-                  "version": 4
-                },
-                "conditions": [
-                  {
-                    "id": "7b512d04-9044-482c-b99f-41b1bc83034b",
-                    "leftValue": "={{ $json.etapa }}",
-                    "rightValue": "buscando_solucao",
                     "operator": {
                       "type": "string",
                       "operation": "equals",
@@ -1204,7 +926,7 @@
     },
     {
       "parameters": {
-        "jsCode": "let resposta = '';\n\n// 0.1 Comando reiniciar\ntry {\n  const saidaReiniciar = $('Code: Reiniciado').first();\n  if (saidaReiniciar && saidaReiniciar.json.resposta) {\n    resposta = saidaReiniciar.json.resposta;\n  }\n} catch (erro) {}\n\n// 0.2 Etapa avaliando_resposta (quando não disparou nova busca)\nif (!resposta) {\n  try {\n    const saidaAvaliar = $('Code: Etapa Avaliar').first();\n    if (saidaAvaliar && saidaAvaliar.json.resposta) {\n      resposta = saidaAvaliar.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 0.3 Resultado da busca no Stack Exchange\nif (!resposta) {\n  try {\n    const saidaBusca = $('Code: Resultado Busca').first();\n    if (saidaBusca && saidaBusca.json.resposta) {\n      resposta = saidaBusca.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 1. Tenta pegar a resposta da etapa \"descrevendo_ocorrencia\"\ntry {\n  const saidaDescricao = $('Code: Etapa Descrição').first();\n  if (saidaDescricao && saidaDescricao.json.resposta) {\n    resposta = saidaDescricao.json.resposta;\n  }\n} catch (erro) {\n  // Este ramo não foi executado nesta rodada\n}\n\n// 2. Se ainda não achou, tenta pegar da etapa \"confirmando\"\nif (!resposta) {\n  try {\n    const saidaConfirmar = $('Code: Etapa Confirmar').first();\n    if (saidaConfirmar && saidaConfirmar.json.resposta) {\n      resposta = saidaConfirmar.json.resposta;\n    }\n  } catch (erro) {\n    // Este ramo não foi executado nesta rodada\n  }\n}\n\n// 3. Se ainda não achou, tenta pegar da etapa \"coletando_dados\"\nif (!resposta) {\n  try {\n    const saidaColeta = $('Code: Valida e Responde').first();\n    if (saidaColeta && saidaColeta.json.mensagemResposta) {\n      resposta = saidaColeta.json.mensagemResposta;\n    }\n  } catch (erro) {\n    // Este ramo não foi executado nesta rodada\n  }\n}\n\n// 4. Fallback: etapas que ainda usam resposta provisória (buscando_solucao, etc.)\nif (!resposta) {\n  try {\n    const saidaSwitch = $('Verifica etapa').first();\n    if (saidaSwitch && saidaSwitch.json.etapa) {\n      resposta = `Estava na etapa ${saidaSwitch.json.etapa} e avancei para a próxima.`;\n    }\n  } catch (erro) {\n    // O Switch não foi executado\n  }\n}\n\n// 5. Retorna sempre um objeto padronizado com o campo \"resposta\"\nreturn [\n  {\n    json: {\n      resposta: resposta || 'Mensagem processada.'\n    }\n  }\n];"
+        "jsCode": "let resposta = '';\n\n// 0.1 Comando reiniciar\ntry {\n  const saidaReiniciar = $('Code: Reiniciado').first();\n  if (saidaReiniciar && saidaReiniciar.json.resposta) {\n    resposta = saidaReiniciar.json.resposta;\n  }\n} catch (erro) {}\n\n// 0.2 Etapa avaliando_resposta (quando não disparou nova busca)\nif (!resposta) {\n  try {\n    const saidaAvaliar = $('Code: Etapa Avaliar').first();\n    if (saidaAvaliar && saidaAvaliar.json.resposta) {\n      resposta = saidaAvaliar.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 0.3 Resultado da busca no Stack Exchange\nif (!resposta) {\n  try {\n    const saidaBusca = $('Code: Resultado Busca').first();\n    if (saidaBusca && saidaBusca.json.resposta) {\n      resposta = saidaBusca.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 1. Etapa \"descrevendo_ocorrencia\"\nif (!resposta) {\n  try {\n    const saidaDescricao = $('Code: Etapa Descrição').first();\n    if (saidaDescricao && saidaDescricao.json.resposta) {\n      resposta = saidaDescricao.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 2. Etapa \"confirmando\"\nif (!resposta) {\n  try {\n    const saidaConfirmar = $('Code: Etapa Confirmar').first();\n    if (saidaConfirmar && saidaConfirmar.json.resposta) {\n      resposta = saidaConfirmar.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 3. Etapa \"coletando_dados\"\nif (!resposta) {\n  try {\n    const saidaColeta = $('Code: Valida e Responde').first();\n    if (saidaColeta && saidaColeta.json.mensagemResposta) {\n      resposta = saidaColeta.json.mensagemResposta;\n    }\n  } catch (erro) {}\n}\n\n// 4. Etapa \"finalizado\" (ou qualquer etapa residual)\nif (!resposta) {\n  try {\n    const saidaSwitch = $('Verifica etapa').first();\n    if (saidaSwitch && saidaSwitch.json.etapa === 'finalizado') {\n      const protocolo = saidaSwitch.json.protocolo || 'não informado';\n      resposta = `Este atendimento (Protocolo: ${protocolo}) já foi finalizado. Se precisar abrir um novo chamado, envie a palavra reiniciar.`;\n    }\n  } catch (erro) {}\n}\n\n// 5. Retorna sempre um objeto padronizado com o campo \"resposta\"\nreturn [\n  {\n    json: {\n      resposta: resposta || 'Mensagem processada.'\n    }\n  }\n];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1813,11 +1535,11 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "={{ ($('Code: Etapa Confirmar').isExecuted ? $('Code: Etapa Confirmar').first().json.descricao : $('Code: Etapa Avaliar').first().json.descricao) || 'erro sistema ti' }}\n",
+        "text": "={{ ($('Code: Etapa Avaliar').isExecuted ? $('Code: Etapa Avaliar').first().json.descricao : $('Code: Etapa Confirmar').first().json.descricao) || 'erro sistema ti' }}\n",
         "messages": {
           "messageValues": [
             {
-              "message": "=Você é um especialista em suporte de TI. Converta o problema relatado pelo usuário em uma consulta de busca curta em inglês (3 a 6 palavras-chave técnicas) para pesquisar no Stack Overflow / Super User. Retorne APENAS as palavras-chave em inglês, sem aspas, sem pontuação e sem explicações. Exemplo: \"mysql access denied root docker\" ou \"windows blue screen memory error\".\n\nProblema: {{ $('Verifica etapa').first().json.descricao }} (Tentativa de busca número {{ $('Verifica etapa').first().json.tentativas || 0 }}: se for maior que 0, gere palavras-chave diferentes e mais amplas em inglês)."
+              "message": "=Você é um especialista em suporte de TI. Converta o problema relatado pelo usuário em uma consulta de busca curta em inglês (3 a 6 palavras-chave técnicas) para pesquisar no Stack Overflow / Super User. Retorne APENAS as palavras-chave em inglês, sem aspas, sem pontuação e sem explicações. Exemplo: \"mysql access denied root docker\" ou \"windows blue screen memory error\".\n\nProblema: {{ ($('Code: Etapa Avaliar').isExecuted ? $('Code: Etapa Avaliar').first().json.descricao : $('Code: Etapa Confirmar').first().json.descricao) || 'erro sistema ti' }} (Tentativa de busca número {{ $('Code: Etapa Avaliar').isExecuted ? $('Code: Etapa Avaliar').first().json.tentativaBusca : 0 }}).\n\nRegra de variação: Se a tentativa de busca for maior que 0, use obrigatoriamente sinônimos, tecnologias relacionadas ou termos mais amplos em inglês, evitando repetir a mesma consulta das tentativas anteriores.\n"
             }
           ]
         },
@@ -1891,7 +1613,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const respostaApi = $input.first().json || {};\nconst itens = Array.isArray(respostaApi.items) ? respostaApi.items : [];\n\n// Pega no máximo os 3 primeiros resultados\nconst top3 = itens.slice(0, 3).map((item, index) => ({\n  posicao: index + 1,\n  titulo: item.title || '',\n  link: item.link || '',\n  respondido: Boolean(item.is_answered),\n  tags: Array.isArray(item.tags) ? item.tags.join(', ') : ''\n}));\n\nreturn [{\n  json: {\n    encontrou: top3.length > 0,\n    resultados: top3,\n    contextoTexto: top3.map(r => `${r.posicao}. Título: ${r.titulo} | Link: ${r.link} | Tags: ${r.tags}`).join('\\n')\n  }\n}];"
+        "jsCode": "const respostaApi = $input.first().json || {};\nconst itens = Array.isArray(respostaApi.items) ? respostaApi.items : [];\n\nconst decodificarHtml = (texto) => String(texto || '')\n  .replace(/&quot;/g, '\"')\n  .replace(/&#39;/g, \"'\")\n  .replace(/&amp;/g, '&')\n  .replace(/&lt;/g, '<')\n  .replace(/&gt;/g, '>');\n\n// Pega no máximo os 3 primeiros resultados\nconst top3 = itens.slice(0, 3).map((item, index) => ({\n  posicao: index + 1,\n  titulo: decodificarHtml(item.title),\n  link: item.link || '',\n  respondido: Boolean(item.is_answered),\n  tags: Array.isArray(item.tags) ? item.tags.join(', ') : ''\n}));\n\nreturn [{\n  json: {\n    encontrou: top3.length > 0,\n    resultados: top3,\n    contextoTexto: top3.map(r => `${r.posicao}. Título: ${r.titulo} | Link: ${r.link} | Tags: ${r.tags}`).join('\\n')\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1947,7 +1669,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const filtro = $('Code: Filtrar Resultados').first().json;\nconst resGemini = $input.first().json || {};\nconst resumo = String(resGemini.text || resGemini.output || '').trim();\n\n// Fallback honesto se não achou nada, se o Gemini retornou SEM_RESULTADOS ou se a API falhou\nif (!filtro.encontrou || !resumo || resumo.includes('SEM_RESULTADOS')) {\n  return [{\n    json: {\n      resposta: 'Não encontrei uma solução pronta na nossa base pública para esse problema específico, mas seu chamado já está registrado e um atendente humano dará continuidade ao seu atendimento em breve.'\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    resposta: `Encontrei algumas orientações que podem ajudar:\\n\\n${resumo}\\n\\nFicou compreendido? Responda SIM ou NÃO.`\n  }\n}];"
+        "jsCode": "const filtro = $('Code: Filtrar Resultados').first().json;\nconst resGemini = $input.first().json || {};\nconst resumo = String(resGemini.text || resGemini.output || '').trim();\n\n// Fallback unificado: cobre busca vazia, problema fora de TI (SEM_RESULTADOS) ou falha/erro de API\nif (!filtro.encontrou || !resumo || resumo.includes('SEM_RESULTADOS')) {\n  return [{\n    json: {\n      resposta: 'Não encontrei uma solução exata na base de conhecimento para esse erro, mas seu chamado já está registrado. Responda SIM para encerrar ou NÃO para eu tentar outra busca.'\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    resposta: `Encontrei algumas orientações que podem ajudar:\\n\\n${resumo}\\n\\nFicou compreendido? Responda SIM ou NÃO.`\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -2042,8 +1764,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1472,
-        544
+        1424,
+        320
       ],
       "id": "24922308-5bb2-496e-8a6c-322fae11bd5c",
       "name": "Code: Etapa Avaliar"
@@ -2174,8 +1896,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1696,
-        544
+        1648,
+        320
       ],
       "id": "22e93b8b-5e07-4061-a6d1-85dd53cdc6b8",
       "name": "Update row(s)2"
@@ -2208,8 +1930,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        1920,
-        544
+        1872,
+        320
       ],
       "id": "6d410034-f222-4aed-bbcb-110b0c1b036a",
       "name": "Nova busca?"
@@ -2261,28 +1983,6 @@
         ]
       ]
     },
-    "buscando_solucao -> avaliando_resposta": {
-      "main": [
-        [
-          {
-            "node": "Montar Resposta",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "finalizado -> finalizado": {
-      "main": [
-        [
-          {
-            "node": "Basic LLM Chain",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Verifica etapa": {
       "main": [
         [
@@ -2308,13 +2008,6 @@
         ],
         [
           {
-            "node": "buscando_solucao -> avaliando_resposta",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
             "node": "Code: Etapa Avaliar",
             "type": "main",
             "index": 0
@@ -2322,7 +2015,7 @@
         ],
         [
           {
-            "node": "finalizado -> finalizado",
+            "node": "Montar Resposta",
             "type": "main",
             "index": 0
           }
@@ -2793,7 +2486,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "b784aa51-30be-4ed7-8799-2506c64e55d7",
+  "versionId": "6c22f8b6-2187-46ca-b83b-0ba9bf2a2bd8",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "bf7c506b82fc00b913b1a1ed84b6a4ee907e1beec5ef639cf9f7adb630ffc9cc"
