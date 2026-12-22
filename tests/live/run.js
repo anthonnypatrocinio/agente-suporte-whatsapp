@@ -15,14 +15,15 @@ const PAUSA_MS = Number(process.env.PAUSA_MS || 4000); // respeita o limite por 
 const TIMEOUT_MS = Number(process.env.TIMEOUT_MS || 90000);
 
 function carregarChave() {
-  if (process.env.N8N_API_KEY) return process.env.N8N_API_KEY;
+  if (process.env.N8N_API_KEY) { ORIGEM_CHAVE = 'variavel de ambiente da sessao'; return process.env.N8N_API_KEY; }
   try {
     const env = fs.readFileSync(path.join(__dirname, '..', '..', '.env'), 'utf8');
     const m = env.match(/^N8N_API_KEY=(.+)$/m);
-    if (m) return m[1].trim().replace(/^['"]|['"]$/g, '');
+    if (m) { ORIGEM_CHAVE = '.env'; return m[1].trim().replace(/^['"]|['"]$/g, ''); }
   } catch (e) { /* sem .env */ }
   return '';
 }
+let ORIGEM_CHAVE = '';
 const API_KEY = carregarChave();
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -113,6 +114,11 @@ async function rodar(c, idx) {
     console.log(`TOTAL estimado: ~${cenarios.reduce((s, c) => s + c.llm, 0)} chamadas Gemini`); return;
   }
   if (!API_KEY) { console.error('Falta N8N_API_KEY (n8n > Settings > n8n API; coloque no .env ou no ambiente). Nada foi enviado.'); process.exit(2); }
+  try { await api('/workflows?limit=1'); console.log(`Chave da API aceita pelo n8n (origem: ${ORIGEM_CHAVE}).`); }
+  catch (e) {
+    console.error(`${e.message}\nOrigem da chave usada: ${ORIGEM_CHAVE}.${ORIGEM_CHAVE.startsWith('variavel') ? ' Ela tem prioridade sobre o .env: rode Remove-Item Env:N8N_API_KEY (PowerShell) e tente de novo.' : ''}\nNada foi enviado ao webhook.`);
+    process.exit(2);
+  }
   const alvo = args.length ? cenarios.filter((c) => args.includes(c.nome)) : cenarios;
   if (!alvo.length) { console.error('Nenhum cenário com esse nome. Use --list.'); process.exit(2); }
   console.log(`Webhook: ${WEBHOOK}\nCenários: ${alvo.map((c) => c.nome).join(', ')} (~${alvo.reduce((s, c) => s + c.llm, 0)} chamadas Gemini)\n`);
