@@ -285,8 +285,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1792,
-        48
+        1936,
+        128
       ],
       "id": "0db9478f-8200-4713-863b-1497b2ff5178",
       "name": "confirmando -> buscando_solucao"
@@ -1272,8 +1272,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        2848,
-        -256
+        4496,
+        -208
       ],
       "id": "2795eb17-9346-42d0-b82e-2180dde01a02",
       "name": "HTTP Request",
@@ -1312,13 +1312,13 @@
     },
     {
       "parameters": {
-        "jsCode": "let resposta = '';\n\n// 1. Tenta pegar a resposta da etapa \"descrevendo_ocorrencia\"\ntry {\n  const saidaDescricao = $('Code: Etapa Descrição').first();\n  if (saidaDescricao && saidaDescricao.json.resposta) {\n    resposta = saidaDescricao.json.resposta;\n  }\n} catch (erro) {\n  // Este ramo não foi executado nesta rodada\n}\n\n// 2. Se ainda não achou, tenta pegar da etapa \"confirmando\"\nif (!resposta) {\n  try {\n    const saidaConfirmar = $('Code: Etapa Confirmar').first();\n    if (saidaConfirmar && saidaConfirmar.json.resposta) {\n      resposta = saidaConfirmar.json.resposta;\n    }\n  } catch (erro) {\n    // Este ramo não foi executado nesta rodada\n  }\n}\n\n// 3. Se ainda não achou, tenta pegar da etapa \"coletando_dados\"\nif (!resposta) {\n  try {\n    const saidaColeta = $('Code: Valida e Responde').first();\n    if (saidaColeta && saidaColeta.json.mensagemResposta) {\n      resposta = saidaColeta.json.mensagemResposta;\n    }\n  } catch (erro) {\n    // Este ramo não foi executado nesta rodada\n  }\n}\n\n// 4. Fallback: etapas que ainda usam resposta provisória (buscando_solucao, etc.)\nif (!resposta) {\n  try {\n    const saidaSwitch = $('Verifica etapa').first();\n    if (saidaSwitch && saidaSwitch.json.etapa) {\n      resposta = `Estava na etapa ${saidaSwitch.json.etapa} e avancei para a próxima.`;\n    }\n  } catch (erro) {\n    // O Switch não foi executado\n  }\n}\n\n// 5. Retorna sempre um objeto padronizado com o campo \"resposta\"\nreturn [\n  {\n    json: {\n      resposta: resposta || 'Mensagem processada.'\n    }\n  }\n];"
+        "jsCode": "let resposta = '';\n\n// 0. Tenta pegar o resultado da busca de solução (Commit 2)\ntry {\n  const saidaBusca = $('Code: Resultado Busca').first();\n  if (saidaBusca && saidaBusca.json.resposta) {\n    resposta = saidaBusca.json.resposta;\n  }\n} catch (erro) {}\n\n// 1. Tenta pegar a resposta da etapa \"descrevendo_ocorrencia\"\ntry {\n  const saidaDescricao = $('Code: Etapa Descrição').first();\n  if (saidaDescricao && saidaDescricao.json.resposta) {\n    resposta = saidaDescricao.json.resposta;\n  }\n} catch (erro) {\n  // Este ramo não foi executado nesta rodada\n}\n\n// 2. Se ainda não achou, tenta pegar da etapa \"confirmando\"\nif (!resposta) {\n  try {\n    const saidaConfirmar = $('Code: Etapa Confirmar').first();\n    if (saidaConfirmar && saidaConfirmar.json.resposta) {\n      resposta = saidaConfirmar.json.resposta;\n    }\n  } catch (erro) {\n    // Este ramo não foi executado nesta rodada\n  }\n}\n\n// 3. Se ainda não achou, tenta pegar da etapa \"coletando_dados\"\nif (!resposta) {\n  try {\n    const saidaColeta = $('Code: Valida e Responde').first();\n    if (saidaColeta && saidaColeta.json.mensagemResposta) {\n      resposta = saidaColeta.json.mensagemResposta;\n    }\n  } catch (erro) {\n    // Este ramo não foi executado nesta rodada\n  }\n}\n\n// 4. Fallback: etapas que ainda usam resposta provisória (buscando_solucao, etc.)\nif (!resposta) {\n  try {\n    const saidaSwitch = $('Verifica etapa').first();\n    if (saidaSwitch && saidaSwitch.json.etapa) {\n      resposta = `Estava na etapa ${saidaSwitch.json.etapa} e avancei para a próxima.`;\n    }\n  } catch (erro) {\n    // O Switch não foi executado\n  }\n}\n\n// 5. Retorna sempre um objeto padronizado com o campo \"resposta\"\nreturn [\n  {\n    json: {\n      resposta: resposta || 'Mensagem processada.'\n    }\n  }\n];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2464,
-        -240
+        4112,
+        -192
       ],
       "id": "a9231af6-5de8-4e89-9168-54e2f5cb8ad4",
       "name": "Montar Resposta"
@@ -1351,8 +1351,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        2640,
-        -240
+        4288,
+        -192
       ],
       "id": "d52712ae-012b-4ee1-b00a-07e5ffe7d7f0",
       "name": "Veio da evolution?"
@@ -1589,8 +1589,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        1600,
-        -32
+        1744,
+        48
       ],
       "id": "0e3551a1-91a5-44cf-b277-4b8777480b0e",
       "name": "Abriu chamado?"
@@ -1718,8 +1718,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1792,
-        -96
+        1936,
+        -16
       ],
       "id": "cf6246bf-e188-42a1-8d3d-72dd55b9d7d5",
       "name": "Insert row"
@@ -1851,8 +1851,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        2016,
-        -96
+        2160,
+        -16
       ],
       "id": "2ea1fc6d-56dd-4927-b1c6-98d6b16ef207",
       "name": "Update row(s)1"
@@ -1871,8 +1871,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
       "position": [
-        2416,
-        -112
+        2560,
+        -32
       ],
       "id": "e57b88f9-addd-455b-8468-ea429991ebd7",
       "name": "HTTP Request2",
@@ -1911,11 +1911,163 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.4,
       "position": [
-        2208,
-        -96
+        2352,
+        -16
       ],
       "id": "8e6efff1-4c88-4ee7-bb94-509ed0605378",
       "name": "Veio da evolution?1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Code: Etapa Confirmar').first().json.descricao }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Você é um especialista em suporte de TI. Converta o problema relatado pelo usuário em uma consulta de busca curta em inglês (3 a 6 palavras-chave técnicas) para pesquisar no Stack Overflow / Super User. Retorne APENAS as palavras-chave em inglês, sem aspas, sem pontuação e sem explicações. Exemplo: \"mysql access denied root docker\" ou \"windows blue screen memory error\"."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        2784,
+        -32
+      ],
+      "id": "f92c84a3-9bab-4aa6-ab0b-eaa5edae25a1",
+      "name": "Basic LLM Chain1",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        2784,
+        128
+      ],
+      "id": "fd447085-613c-4009-ab53-a9278dbe75d7",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4NVnY6ggyAhUb9IH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.stackexchange.com/2.3/search/advanced",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "order",
+              "value": "desc"
+            },
+            {
+              "name": "sort",
+              "value": "relevance"
+            },
+            {
+              "name": "accepted",
+              "value": "true"
+            },
+            {
+              "name": "site",
+              "value": "stackoverflow"
+            },
+            {
+              "name": "q",
+              "value": "={{ ($json.text || $json.output || $('Code: Etapa Confirmar').first().json.descricao).trim() }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        3136,
+        -32
+      ],
+      "id": "ce4db82e-7175-424e-9c0d-0f8293db368d",
+      "name": "HTTP Request3",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const respostaApi = $input.first().json || {};\nconst itens = Array.isArray(respostaApi.items) ? respostaApi.items : [];\n\n// Pega no máximo os 3 primeiros resultados\nconst top3 = itens.slice(0, 3).map((item, index) => ({\n  posicao: index + 1,\n  titulo: item.title || '',\n  link: item.link || '',\n  respondido: Boolean(item.is_answered),\n  tags: Array.isArray(item.tags) ? item.tags.join(', ') : ''\n}));\n\nreturn [{\n  json: {\n    encontrou: top3.length > 0,\n    resultados: top3,\n    contextoTexto: top3.map(r => `${r.posicao}. Título: ${r.titulo} | Link: ${r.link} | Tags: ${r.tags}`).join('\\n')\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3360,
+        -32
+      ],
+      "id": "c597d6a5-8b94-4655-bce0-86908bdcb097",
+      "name": "Code: Filtrar Resultados"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Problema do usuário: {{ $('Code: Etapa Confirmar').first().json.descricao }}\n\nResultados encontrados na base pública:\n{{ $json.contextoTexto }}\n",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Você é um assistente de suporte técnico prestativo. Com base exclusivamente nos resultados encontrados na base pública acima, explique em português simples e objetivo as possíveis causas e passos para resolver o problema do usuário. Regras: - Se não houver resultados válidos ou se eles não tiverem relação com o problema, responda exatamente: SEM_RESULTADOS - Caso haja resultados úteis, resuma os 2 ou 3 melhores pontos de forma clara (sem jargões excessivos) e cite os links exatos fornecidos. - Não invente links nem soluções fora do contexto fornecido."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        3584,
+        -32
+      ],
+      "id": "fd304b24-7b32-4021-8321-127411a0a382",
+      "name": "Basic LLM Chain2",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        3584,
+        128
+      ],
+      "id": "8d1c6d02-aeae-46cd-8379-337f8119af2a",
+      "name": "Google Gemini Chat Model2",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "4NVnY6ggyAhUb9IH",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const filtro = $('Code: Filtrar Resultados').first().json;\nconst resGemini = $input.first().json || {};\nconst resumo = String(resGemini.text || resGemini.output || '').trim();\n\n// Fallback honesto se não achou nada, se o Gemini retornou SEM_RESULTADOS ou se a API falhou\nif (!filtro.encontrou || !resumo || resumo.includes('SEM_RESULTADOS')) {\n  return [{\n    json: {\n      resposta: 'Não encontrei uma solução pronta na nossa base pública para esse problema específico, mas seu chamado já está registrado e um atendente humano dará continuidade ao seu atendimento em breve.'\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    resposta: `Encontrei algumas orientações que podem ajudar:\\n\\n${resumo}\\n\\nFicou compreendido? Responda SIM ou NÃO.`\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3936,
+        -32
+      ],
+      "id": "335aac83-bb3e-441f-a04d-6344513a7b34",
+      "name": "Code: Resultado Busca"
     }
   ],
   "pinData": {},
@@ -2325,6 +2477,94 @@
           }
         ]
       ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "Code: Filtrar Resultados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Filtrar Resultados": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain2": {
+      "main": [
+        [
+          {
+            "node": "Code: Resultado Busca",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Resultado Busca": {
+      "main": [
+        [
+          {
+            "node": "Montar Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -2332,7 +2572,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "04248cef-9f18-4dff-9b69-79c38dcfcdbc",
+  "versionId": "cf48e1d8-cd93-47c2-8f51-a4efe9c7450f",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "bf7c506b82fc00b913b1a1ed84b6a4ee907e1beec5ef639cf9f7adb630ffc9cc"
