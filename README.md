@@ -56,16 +56,26 @@ O arquivo JSON do workflow referencia internamente a Data table **`conversas`** 
 3. Nomeie a tabela exatamente como **`conversas`**.
 4. Adicione as colunas abaixo respeitando os nomes e tipos:
 
+#### Tabela `conversas` (Adicionar coluna)
+
 | Coluna | Tipo | Descrição |
 | :--- | :--- | :--- |
-| `telefone` | `String` | Chave única da conversa (uma linha por contato). |
-| `etapa` | `String` | Estado atual (`coletando_dados`, `descrevendo_ocorrencia`, `confirmando`, `buscando_solucao`, `avaliando_resposta`, `finalizado`). |
-| `nome` | `String` | Nome coletado do usuário. |
-| `email` | `String` | E-mail coletado do usuário. |
-| `celular` | `String` | Telefone de contato informado. |
-| `descricao` | `String` | Descrição do problema ou solicitação. |
-| `tentativas` | `Number` | Contador de tentativas de validação (reseta para `0` ao avançar ou refazer etapa; retorna à descrição após 3 respostas inválidas na confirmação). |
-| `atualizado_em` | `Date` | Data e hora da última interação. |
+| `protocolo` | `String` | Protocolo do chamado aberto vinculado à conversa atual. |
+
+#### Tabela `chamados` (Criar nova)
+
+| Coluna | Tipo | Descrição |
+| :--- | :--- | :--- |
+| `protocolo` | `String` | Identificador único do chamado (ex: `CH-20261222-A9F2`). |
+| `telefone` | `String` | Telefone do solicitante. |
+| `nome` | `String` | Nome do solicitante. |
+| `email` | `String` | E-mail do solicitante. |
+| `celular` | `String` | Celular de contato. |
+| `descricao` | `String` | Descrição confirmada da ocorrência. |
+| `origem_midia` | `String` | Indica se o relato foi enviado por `texto` ou `audio`. |
+| `status` | `String` | Status atual do chamado (`aberto`). |
+| `criado_em` | `Date` | Data e hora de abertura do chamado. |
+
 
 ---
 

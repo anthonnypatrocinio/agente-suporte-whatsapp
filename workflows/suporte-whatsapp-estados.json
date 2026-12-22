@@ -285,8 +285,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1616,
-        -32
+        1792,
+        48
       ],
       "id": "0db9478f-8200-4713-863b-1497b2ff5178",
       "name": "confirmando -> buscando_solucao"
@@ -1299,7 +1299,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const registro = $('Verifica etapa').first().json;\nconst textoOriginal = ($('Code: Texto final').first().json.texto || '').trim();\nconst tentativasAtuais = Number(registro.tentativas || 0);\n\n// Normaliza: minúsculas, remove acentos (NFD) e remove pontuação/espaços extras\nconst normalizado = textoOriginal\n  .toLowerCase()\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^\\w\\s]/g, '')\n  .trim();\n\nconst listaSim = ['sim', 's', 'si', 'yes', 'correto', 'confirmo', 'isso', 'isso mesmo', 'ok', 'certo', 'exato'];\nconst listaNao = ['nao', 'n', 'no', 'errado', 'incorreto', 'corrigir', 'alterar', 'mudar', 'refazer'];\n\nif (listaSim.includes(normalizado)) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'buscando_solucao',\n      descricao: registro.descricao,\n      tentativas: 0,\n      resposta: `Perfeito, ${registro.nome}! Descrição confirmada. Estou abrindo seu chamado e buscando uma solução para o seu problema...`\n    }\n  }];\n}\n\nif (listaNao.includes(normalizado)) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: '',\n      tentativas: 0,\n      resposta: 'Sem problemas! Por favor, envie novamente a descrição do seu problema com os detalhes corretos.'\n    }\n  }];\n}\n\n// Qualquer outra resposta: incrementa tentativas\nconst novasTentativas = tentativasAtuais + 1;\n\nif (novasTentativas >= 3) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: '',\n      tentativas: 0,\n      resposta: 'Como não consegui confirmar após 3 tentativas, vamos recomeçar essa etapa. Por favor, descreva novamente o seu problema.'\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    telefone: registro.telefone,\n    etapa: 'confirmando',\n    descricao: registro.descricao,\n    tentativas: novasTentativas,\n    resposta: `Não entendi sua resposta (tentativa ${novasTentativas}/3). A descrição abaixo está correta?\\n\\n\"${registro.descricao}\"\\n\\nPor favor, responda apenas SIM ou NÃO.`\n  }\n}];"
+        "jsCode": "const registro = $('Verifica etapa').first().json;\nconst textoOriginal = ($('Code: Texto final').first().json.texto || '').trim();\nconst tentativasAtuais = Number(registro.tentativas || 0);\n\n// Normaliza: minúsculas, remove acentos (NFD) e remove pontuação/espaços extras\nconst normalizado = textoOriginal\n  .toLowerCase()\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^\\w\\s]/g, '')\n  .trim();\n\nconst listaSim = ['sim', 's', 'si', 'yes', 'correto', 'confirmo', 'isso', 'isso mesmo', 'ok', 'certo', 'exato'];\nconst listaNao = ['nao', 'n', 'no', 'errado', 'incorreto', 'corrigir', 'alterar', 'mudar', 'refazer'];\n\nif (listaSim.includes(normalizado)) {\n  // Gera protocolo único: CH-YYYYMMDD-XXXX\n  const agora = new Date();\n  const ano = agora.getFullYear();\n  const mes = String(agora.getMonth() + 1).padStart(2, '0');\n  const dia = String(agora.getDate()).padStart(2, '0');\n  const sufixo = Math.random().toString(36).substring(2, 6).toUpperCase();\n  const protocolo = `CH-${ano}${mes}${dia}-${sufixo}`;\n\n  const tipoEntrada = $('Code: Texto final').first().json.tipo || 'texto';\n\n  return [{\n    json: {\n      acao: 'abrir_chamado',\n      protocolo,\n      telefone: registro.telefone,\n      nome: registro.nome,\n      email: registro.email,\n      celular: registro.celular,\n      descricao: registro.descricao,\n      origem_midia: tipoEntrada,\n      status: 'aberto',\n      etapa: 'avaliando_resposta', // Já prepara para ir direto à avaliação após a busca\n      tentativas: 0,\n      respostaChamado: `Chamado registrado com sucesso!\\n• Protocolo: ${protocolo}\\n• Status: Aberto\\n\\nUm atendente humano já recebeu seu caso e dará continuidade em breve. Enquanto isso, estou buscando uma solução rápida para você...`\n    }\n  }];\n}\n\nif (listaNao.includes(normalizado)) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: '',\n      tentativas: 0,\n      acao: 'continuar',\n      resposta: 'Sem problemas! Por favor, envie novamente a descrição do seu problema com os detalhes corretos.'\n    }\n  }];\n}\n\n// Qualquer outra resposta: incrementa tentativas\nconst novasTentativas = tentativasAtuais + 1;\n\nif (novasTentativas >= 3) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: '',\n      tentativas: 0,\n      acao: 'continuar',\n      resposta: 'Como não consegui confirmar após 3 tentativas, vamos recomeçar essa etapa. Por favor, descreva novamente o seu problema.'\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    telefone: registro.telefone,\n    etapa: 'confirmando',\n    descricao: registro.descricao,\n    tentativas: novasTentativas,\n    acao: 'continuar',\n    resposta: `Não entendi sua resposta (tentativa ${novasTentativas}/3). A descrição abaixo está correta?\\n\\n\"${registro.descricao}\"\\n\\nPor favor, responda apenas SIM ou NÃO.`\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1561,6 +1561,361 @@
         }
       },
       "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "c463763d-48e7-456d-b662-5be9eec4c4e3",
+              "leftValue": "={{ $json.acao }}",
+              "rightValue": "abrir_chamado",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1600,
+        -32
+      ],
+      "id": "0e3551a1-91a5-44cf-b277-4b8777480b0e",
+      "name": "Abriu chamado?"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "KIlKlgpXkXLFDMY9",
+          "mode": "list",
+          "cachedResultName": "chamados",
+          "cachedResultUrl": "/projects/qEYI0dDuW3QzakRC/datatables/KIlKlgpXkXLFDMY9"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "protocolo": "={{ $('Code: Etapa Confirmar').first().json.protocolo }}",
+            "telefone": "={{ $('Code: Etapa Confirmar').first().json.telefone }}",
+            "nome": "={{ $('Code: Etapa Confirmar').first().json.nome }}",
+            "email": "={{ $('Code: Etapa Confirmar').first().json.email }}",
+            "descricao": "={{ $('Code: Etapa Confirmar').first().json.descricao }}",
+            "celular": "={{ $('Code: Etapa Confirmar').first().json.celular }}",
+            "origem_midia": "={{ $('Code: Etapa Confirmar').first().json.origem_midia }}",
+            "status": "={{ $('Code: Etapa Confirmar').first().json.status }}",
+            "criado_em": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "protocolo",
+              "displayName": "protocolo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "celular",
+              "displayName": "celular",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "descricao",
+              "displayName": "descricao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "origem_midia",
+              "displayName": "origem_midia",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "criado_em",
+              "displayName": "criado_em",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1792,
+        -96
+      ],
+      "id": "cf6246bf-e188-42a1-8d3d-72dd55b9d7d5",
+      "name": "Insert row"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "J0GKoUppbfg3aNYU",
+          "mode": "list",
+          "cachedResultName": "conversas",
+          "cachedResultUrl": "/projects/qEYI0dDuW3QzakRC/datatables/J0GKoUppbfg3aNYU"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telefone",
+              "keyValue": "={{ $('Code: Etapa Confirmar').first().json.telefone }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "protocolo": "={{ $('Code: Etapa Confirmar').first().json.protocolo }}",
+            "etapa": "avaliando_resposta",
+            "tentativas": 0,
+            "atualizado_em": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "etapa",
+              "displayName": "etapa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "celular",
+              "displayName": "celular",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "descricao",
+              "displayName": "descricao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "tentativas",
+              "displayName": "tentativas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "atualizado_em",
+              "displayName": "atualizado_em",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "protocolo",
+              "displayName": "protocolo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        2016,
+        -96
+      ],
+      "id": "2ea1fc6d-56dd-4927-b1c6-98d6b16ef207",
+      "name": "Update row(s)1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8080/message/sendText/suporte",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{\n  JSON.stringify({\n    number: $('Normalizar entrada').first().json.jid_resposta,\n    text: $('Code: Etapa Confirmar').first().json.respostaChamado\n  })\n}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        2416,
+        -112
+      ],
+      "id": "e57b88f9-addd-455b-8468-ea429991ebd7",
+      "name": "HTTP Request2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "sQaEvCl3ZHTxHUBf",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "7abbe059-2db2-4c7d-a409-85c453052b31",
+              "leftValue": "={{ $('Normalizar entrada').item.json.origem }}",
+              "rightValue": "evolution",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        2208,
+        -96
+      ],
+      "id": "8e6efff1-4c88-4ee7-bb94-509ed0605378",
+      "name": "Veio da evolution?1"
     }
   ],
   "pinData": {},
@@ -1781,7 +2136,7 @@
       "main": [
         [
           {
-            "node": "confirmando -> buscando_solucao",
+            "node": "Abriu chamado?",
             "type": "main",
             "index": 0
           }
@@ -1919,6 +2274,57 @@
           }
         ]
       ]
+    },
+    "Abriu chamado?": {
+      "main": [
+        [
+          {
+            "node": "Insert row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "confirmando -> buscando_solucao",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Veio da evolution?1": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row(s)1": {
+      "main": [
+        [
+          {
+            "node": "Veio da evolution?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -1926,7 +2332,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "79db42f1-acf2-442f-b86d-140bceefc8c9",
+  "versionId": "04248cef-9f18-4dff-9b69-79c38dcfcdbc",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "bf7c506b82fc00b913b1a1ed84b6a4ee907e1beec5ef639cf9f7adb630ffc9cc"
