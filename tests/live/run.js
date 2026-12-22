@@ -94,6 +94,8 @@ async function rodar(c, idx) {
     try { r = await enviar(telefone, msg); } catch (e) { falhas.push(`"${msg}": ${e.message}`); break; }
     if (r.consulta) consultas.push(r.consulta);
     linhas.push(`   > ${msg}\n   < ${r.resposta.replace(/\n/g, ' ⏎ ').slice(0, 160)}${r.consulta ? `\n   · consulta: ${r.consulta}` : ''}`);
+    linhas.push(`   · execução: ${r.status}, ${r.nos.length} nós com dados${r.nos.length ? '' : ' (n8n não guardou os dados desta execução: ative "Save successful production executions" em Settings do workflow)'}`);
+    if (r.status === 'error' && !r.erro) falhas.push(`"${msg}": execução terminou com erro; abra Executions no n8n e veja o nó em vermelho`);
     if (r.erro) falhas.push(`"${msg}": execução com erro: ${r.erro}`);
     for (const e of esperados) if (!e.split('|').some((alt) => norm(r.resposta).includes(norm(alt)))) falhas.push(`"${msg}": faltou "${e}" na resposta`);
     for (const no of (extras && extras.nos) || []) if (!r.nos.includes(no)) falhas.push(`"${msg}": o nó "${no}" não foi executado`);
