@@ -7,14 +7,14 @@ flowchart LR
   U[Usuário no WhatsApp] --> EV[Evolution API v2<br/>Baileys, instância suporte]
   PM[Postman] --> WH
   EV -- "webhook MESSAGES_UPSERT" --> WH[n8n: Webhook /atendimento]
-  WH --> NO[Normalizar entrada<br/>filtra grupos e mensagens próprias]
+  WH --> NO[Normalizar mensagem<br/>filtra grupos e mensagens próprias]
   NO --> AU{áudio?}
   AU -- sim --> TR[Baixa mídia na Evolution<br/>Gemini transcreve]
   AU -- não --> TF
-  TR --> TF[Texto final]
+  TR --> TF[Definir texto final]
   TF --> ST[(Data table conversas<br/>estado por telefone)]
   ST --> SW{Etapa}
-  SW --> MR[Montar resposta]
+  SW --> MR[Montar resposta final]
   MR --> OUT[Envia pela Evolution<br/>sendText]
   OUT --> U
   SW -. "SIM na confirmação" .-> CH[(Data table chamados)]
@@ -40,13 +40,28 @@ stateDiagram-v2
 
 O comando `reiniciar`, em qualquer etapa, apaga a conversa (os chamados permanecem).
 
+## Mapa dos nós (n8n)
+
+| Bloco | Nós |
+| :--- | :--- |
+| Entrada | `Receber mensagem (Webhook)` > `Normalizar mensagem` > `Mensagem válida?` |
+| Áudio | `É áudio?` > `Baixar áudio (Evolution)` > `Converter áudio em arquivo` > `Transcrever áudio (Gemini)` |
+| Texto e comandos | `Definir texto final` > `Comando reiniciar?` (`Apagar conversa` > `Mensagem de reinício`) |
+| Estado da conversa | `Buscar conversa` > `Conversa já existe?` (`Criar conversa (coletando dados)`) > `Roteador por etapa` |
+| Etapa 1: cadastro | `Extrair nome, e-mail e celular (IA)` > `Validar cadastro e responder` > `Salvar dados do cadastro` > `Cadastro completo?` > `Avançar para descrição` |
+| Etapa 2: descrição | `Etapa: receber descrição` > `Avançar para confirmação` |
+| Etapa 3: confirmação | `Etapa: confirmar transcrição` > `Usuário confirmou?` (SIM: `Registrar chamado` > `Salvar protocolo na conversa` > `Origem é WhatsApp? (aviso de chamado)` > `Avisar chamado registrado (WhatsApp)`; NÃO: `Salvar resposta à confirmação`) |
+| Etapa 4: busca | `Gerar consulta de busca (IA)` > `Buscar no Stack Exchange` > `Filtrar 3 melhores resultados` > `Resumir resultados em português (IA)` > `Montar resposta da busca` |
+| Etapa 4: avaliação | `Etapa: avaliar se compreendeu` > `Salvar avaliação` > `Nova busca?` (SIM volta à busca) |
+| Saída | `Montar resposta final` > `Origem é WhatsApp? (resposta)` > `Enviar resposta (WhatsApp)` |
+
 ## Decisões de arquitetura
 
 | Decisão | Motivo |
 | :--- | :--- |
 | Máquina de estados numa Data table, uma linha por telefone | Memória persistente e simples de inspecionar, sem banco externo. Cada mensagem é um evento independente. |
 | Regras (SIM/NÃO, validações, protocolo) em nós **Code** determinísticos; o LLM só extrai dados e resume | Comportamento previsível e testável. O LLM não decide o fluxo. |
-| Entrada unificada (`Normalizar entrada`) para Evolution e Postman | Permite testar o fluxo sem WhatsApp. |
+| Entrada unificada (`Normalizar mensagem`) para Evolution e Postman | Permite testar o fluxo sem WhatsApp. |
 | Evolution API (Baileys) no lugar da WhatsApp Cloud API | A Cloud API aceitou os envios, mas não entregou as mensagens de teste (bloqueio de segurança na conta Meta). A Evolution funciona só com um número secundário. Em produção, o caminho correto é a API oficial. |
 | O webhook responde na hora ("Workflow was started") e o envio da resposta acontece depois, pelo nó HTTP da Evolution | A Evolution recebe a confirmação imediata e não reenvia o evento enquanto os nós de LLM e a busca processam. Pelo Postman, a resposta do agente aparece nos dados da execução no n8n (não no corpo da requisição). |
 | Busca no Stack Exchange (Stack Overflow ou Super User) | Bases públicas, gratuitas e sem chave. O modelo escolhe a base: código vai ao Stack Overflow e problemas de usuário e equipamentos ao Super User. |

@@ -38,8 +38,8 @@ async function api(caminho) {
 function extrair(exec) {
   const run = (exec && exec.data && exec.data.resultData && exec.data.resultData.runData) || {};
   const saida = (no) => (run[no] || []).map((x) => (x.data && x.data.main && x.data.main[0] && x.data.main[0][0] && x.data.main[0][0].json) || null).filter(Boolean);
-  const resposta = (saida('Montar Resposta')[0] || {}).resposta || '';
-  const consulta = (saida('Basic LLM Chain1')[0] || {}).text || '';
+  const resposta = (saida('Montar resposta final')[0] || {}).resposta || '';
+  const consulta = (saida('Gerar consulta de busca (IA)')[0] || {}).text || '';
   const nos = Object.keys(run);
   const erro = exec && exec.data && exec.data.resultData && exec.data.resultData.error;
   return { resposta, consulta: String(consulta).trim(), nos, erro: erro ? String(erro.message || erro) : '' };
@@ -69,13 +69,13 @@ const D = 'Meu computador não liga depois da atualização do Windows';
 const CAD = [['Oi, sou Ana Souza, ana@email.com', ['celular']], ['63999990001', ['cadastro concluido']]];
 const cenarios = [
   { nome: 'feliz', llm: 5, descricao: 'cadastro, descrição, SIM (chamado + busca), SIM final',
-    passos: [...CAD, [D, ['esta correto']], ['sim', ['ficou compreendido|responda sim'], { nos: ['Insert row'] }], ['sim', ['finalizado', 'ch-']]] },
+    passos: [...CAD, [D, ['esta correto']], ['sim', ['ficou compreendido|responda sim'], { nos: ['Registrar chamado'] }], ['sim', ['finalizado', 'ch-']]] },
   { nome: 'nao-transcricao', llm: 2, descricao: 'NÃO na confirmação volta a pedir a descrição',
     passos: [...CAD, [D, ['esta correto']], ['não', ['envie novamente']], [D, ['esta correto']]] },
   { nome: 'nao-duas-buscas', llm: 9, descricao: 'NÃO duas vezes: consultas diferentes; 3º NÃO vai ao humano',
     passos: [...CAD, [D, ['esta correto']], ['sim', ['ficou compreendido|responda sim']], ['não', []], ['não', []], ['não', ['especialista humano']]], consultasDiferentes: true },
   { nome: 'fora-de-ti', llm: 4, descricao: 'problema fora de TI cai no fallback com pergunta',
-    passos: [...CAD, ['meu carro não liga de manhã', ['esta correto']], ['sim', ['responda sim|ficou compreendido'], { nos: ['Insert row'] }]] },
+    passos: [...CAD, ['meu carro não liga de manhã', ['esta correto']], ['sim', ['responda sim|ficou compreendido'], { nos: ['Registrar chamado'] }]] },
   { nome: 'descricao-curta', llm: 2, descricao: 'descrição curta é rejeitada',
     passos: [...CAD, ['ajuda', ['muito curta']]] },
   { nome: 'confirmacao-ambigua', llm: 2, descricao: '3 respostas inválidas reiniciam a descrição',

@@ -14,7 +14,7 @@
         -16
       ],
       "id": "465ee91c-1fe1-4820-8586-df298ea7c94a",
-      "name": "Webhook",
+      "name": "Receber mensagem (Webhook)",
       "webhookId": "bdb877a1-e880-4ab5-a492-03d518053897"
     },
     {
@@ -43,7 +43,7 @@
         0
       ],
       "id": "17f8020d-85ca-4884-bade-2d4299ce8eb4",
-      "name": "Get row(s)",
+      "name": "Buscar conversa",
       "alwaysOutputData": true
     },
     {
@@ -166,7 +166,7 @@
         -192
       ],
       "id": "73a723cc-2c8f-4196-8f2b-bac2d0e08c15",
-      "name": "descrevendo_ocorrencia -> confirmando"
+      "name": "Avançar para confirmação"
     },
     {
       "parameters": {
@@ -289,7 +289,7 @@
         128
       ],
       "id": "0db9478f-8200-4713-863b-1497b2ff5178",
-      "name": "confirmando -> buscando_solucao"
+      "name": "Salvar resposta à confirmação"
     },
     {
       "parameters": {
@@ -421,12 +421,12 @@
         -80
       ],
       "id": "fc527a86-be28-43ab-96ac-6c11cae00842",
-      "name": "Verifica etapa"
+      "name": "Roteador por etapa"
     },
     {
       "parameters": {
         "promptType": "define",
-        "text": "=={{ $('Code: Texto final').first().json.texto || 'Mensagem sem texto.' }}",
+        "text": "=={{ $('Definir texto final').first().json.texto || 'Mensagem sem texto.' }}",
         "messages": {
           "messageValues": [
             {
@@ -443,7 +443,7 @@
         -480
       ],
       "id": "cd312d9d-5871-453f-86c7-8abff69730b8",
-      "name": "Basic LLM Chain",
+      "name": "Extrair nome, e-mail e celular (IA)",
       "alwaysOutputData": false,
       "onError": "continueRegularOutput"
     },
@@ -459,7 +459,7 @@
         -336
       ],
       "id": "05196ef7-1d11-49e6-9de3-d2bc16e7cf94",
-      "name": "Google Gemini Chat Model",
+      "name": "Gemini: extração de dados",
       "credentials": {
         "googlePalmApi": {
           "id": "4NVnY6ggyAhUb9IH",
@@ -588,7 +588,7 @@
         -480
       ],
       "id": "e8660e59-a4ab-4a25-b561-8f9176d951c2",
-      "name": "Update row(s)"
+      "name": "Salvar dados do cadastro"
     },
     {
       "parameters": {
@@ -709,7 +709,7 @@
         -560
       ],
       "id": "ae659101-0c91-43bb-8a26-eb5109e8bd2c",
-      "name": "coletando_dados -> descrevendo_ocorrencia"
+      "name": "Avançar para descrição"
     },
     {
       "parameters": {
@@ -723,7 +723,7 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "telefone": "={{ $('Normalizar entrada').item.json.telefone }}",
+            "telefone": "={{ $('Normalizar mensagem').item.json.telefone }}",
             "tentativas": 0,
             "atualizado_em": "={{ $now.toISO() }}",
             "etapa": "coletando_dados"
@@ -823,7 +823,7 @@
         -480
       ],
       "id": "4e5602c9-56bb-4919-867f-bf3cebbfd116",
-      "name": "cadastro -> coletando_dados"
+      "name": "Criar conversa (coletando dados)"
     },
     {
       "parameters": {
@@ -836,7 +836,7 @@
         -16
       ],
       "id": "daeea000-0a7e-480b-a667-60ca3c3e665d",
-      "name": "Normalizar entrada"
+      "name": "Normalizar mensagem"
     },
     {
       "parameters": {
@@ -870,7 +870,7 @@
         -16
       ],
       "id": "a3357197-a763-4b5c-bdb6-48d50c17388c",
-      "name": "ignorar?"
+      "name": "Mensagem válida?"
     },
     {
       "parameters": {
@@ -880,7 +880,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{\n  JSON.stringify({\n    number: $('Normalizar entrada').first().json.jid_resposta,\n    text: $('Montar Resposta').first().json.resposta\n  })\n}}",
+        "jsonBody": "={{\n  JSON.stringify({\n    number: $('Normalizar mensagem').first().json.jid_resposta,\n    text: $('Montar resposta final').first().json.resposta\n  })\n}}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -890,7 +890,7 @@
         -208
       ],
       "id": "2795eb17-9346-42d0-b82e-2180dde01a02",
-      "name": "HTTP Request",
+      "name": "Enviar resposta (WhatsApp)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "sQaEvCl3ZHTxHUBf",
@@ -900,7 +900,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const registro = $('Verifica etapa').first().json;\nconst dadosTexto = $('Code: Texto final').first().json;\nconst texto = (dadosTexto.texto || '').trim();\n\n// Normaliza o texto para checar comandos explícitos de correção\nconst normalizado = texto\n  .toLowerCase()\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^\\w\\s]/g, '')\n  .trim();\n\nconst comandosCorrecao = ['corrigir dados', 'alterar dados', 'corrigir cadastro', 'alterar cadastro'];\n\n// 1. Atalho explícito para voltar à coleta de dados\nif (comandosCorrecao.includes(normalizado)) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'coletando_dados',\n      descricao: '',\n      resposta: 'Sem problemas! Envie o dado corrigido (nome, e-mail ou celular) para atualizarmos seu cadastro.'\n    }\n  }];\n}\n\nconst ehImagem = dadosTexto.tipo === 'imagem';\n\n// 1.1 Imagem sem legenda suficiente: confirma o recebimento e pede o relato em texto ou áudio\nif (ehImagem && texto.length < 10) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: registro.descricao || '',\n      resposta: 'Recebi sua imagem e vou sinalizá-la no chamado. Por enquanto não consigo analisá-la, então descreva o problema por texto ou áudio para o atendente entender melhor.'\n    }\n  }];\n}\n\n// 2. Valida tamanho mínimo da descrição (evita aceitar \"ajuda\" ou áudio vazio)\nif (texto.length < 10) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: registro.descricao || '',\n      resposta: 'Não consegui entender ou a descrição ficou muito curta. Por favor, descreva o seu problema com mais detalhes (por texto ou áudio).'\n    }\n  }];\n}\n\n// 3. Descrição válida: avança para confirmação\nconst prefixo = dadosTexto.tipo === 'audio'\n  ? 'Transcrição do seu áudio:'\n  : (ehImagem ? 'Recebi sua imagem (sinalizada no chamado). Pela legenda, entendi:' : 'Entendi:');\nconst descricaoFinal = ehImagem ? `${texto} [imagem enviada pelo usuário]` : texto;\n\nreturn [{\n  json: {\n    telefone: registro.telefone,\n    etapa: 'confirmando',\n    descricao: descricaoFinal,\n    resposta: `${prefixo} \"${texto}\"\\n\\nEstá correto? Responda SIM para confirmar ou NÃO para descrever novamente.`\n  }\n}];\n"
+        "jsCode": "const registro = $('Roteador por etapa').first().json;\nconst dadosTexto = $('Definir texto final').first().json;\nconst texto = (dadosTexto.texto || '').trim();\n\n// Normaliza o texto para checar comandos explícitos de correção\nconst normalizado = texto\n  .toLowerCase()\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^\\w\\s]/g, '')\n  .trim();\n\nconst comandosCorrecao = ['corrigir dados', 'alterar dados', 'corrigir cadastro', 'alterar cadastro'];\n\n// 1. Atalho explícito para voltar à coleta de dados\nif (comandosCorrecao.includes(normalizado)) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'coletando_dados',\n      descricao: '',\n      resposta: 'Sem problemas! Envie o dado corrigido (nome, e-mail ou celular) para atualizarmos seu cadastro.'\n    }\n  }];\n}\n\nconst ehImagem = dadosTexto.tipo === 'imagem';\n\n// 1.1 Imagem sem legenda suficiente: confirma o recebimento e pede o relato em texto ou áudio\nif (ehImagem && texto.length < 10) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: registro.descricao || '',\n      resposta: 'Recebi sua imagem e vou sinalizá-la no chamado. Por enquanto não consigo analisá-la, então descreva o problema por texto ou áudio para o atendente entender melhor.'\n    }\n  }];\n}\n\n// 2. Valida tamanho mínimo da descrição (evita aceitar \"ajuda\" ou áudio vazio)\nif (texto.length < 10) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: registro.descricao || '',\n      resposta: 'Não consegui entender ou a descrição ficou muito curta. Por favor, descreva o seu problema com mais detalhes (por texto ou áudio).'\n    }\n  }];\n}\n\n// 3. Descrição válida: avança para confirmação\nconst prefixo = dadosTexto.tipo === 'audio'\n  ? 'Transcrição do seu áudio:'\n  : (ehImagem ? 'Recebi sua imagem (sinalizada no chamado). Pela legenda, entendi:' : 'Entendi:');\nconst descricaoFinal = ehImagem ? `${texto} [imagem enviada pelo usuário]` : texto;\n\nreturn [{\n  json: {\n    telefone: registro.telefone,\n    etapa: 'confirmando',\n    descricao: descricaoFinal,\n    resposta: `${prefixo} \"${texto}\"\\n\\nEstá correto? Responda SIM para confirmar ou NÃO para descrever novamente.`\n  }\n}];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -909,11 +909,11 @@
         -192
       ],
       "id": "654d773e-5a5c-4eff-8b2b-0416981e522f",
-      "name": "Code: Etapa Descrição"
+      "name": "Etapa: receber descrição"
     },
     {
       "parameters": {
-        "jsCode": "const registro = $('Verifica etapa').first().json;\nconst textoOriginal = ($('Code: Texto final').first().json.texto || '').trim();\nconst tentativasAtuais = Number(registro.tentativas || 0);\n\n// Normaliza: minúsculas, remove acentos (NFD) e remove pontuação/espaços extras\nconst normalizado = textoOriginal\n  .toLowerCase()\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^\\w\\s]/g, '')\n  .trim();\n\nconst listaSim = ['sim', 's', 'si', 'yes', 'correto', 'confirmo', 'isso', 'isso mesmo', 'ok', 'certo', 'exato'];\nconst listaNao = ['nao', 'n', 'no', 'errado', 'incorreto', 'corrigir', 'alterar', 'mudar', 'refazer'];\n\nif (listaSim.includes(normalizado)) {\n  // Gera protocolo único: CH-YYYYMMDD-XXXX\n  const agora = new Date();\n  const ano = agora.getFullYear();\n  const mes = String(agora.getMonth() + 1).padStart(2, '0');\n  const dia = String(agora.getDate()).padStart(2, '0');\n  const sufixo = Math.random().toString(36).substring(2, 6).toUpperCase();\n  const protocolo = `CH-${ano}${mes}${dia}-${sufixo}`;\n\n  const tipoEntrada = $('Code: Texto final').first().json.tipo || 'texto';\n\n  return [{\n    json: {\n      acao: 'abrir_chamado',\n      protocolo,\n      telefone: registro.telefone,\n      nome: registro.nome,\n      email: registro.email,\n      celular: registro.celular,\n      descricao: registro.descricao,\n      origem_midia: tipoEntrada,\n      status: 'aberto',\n      etapa: 'avaliando_resposta', // Já prepara para ir direto à avaliação após a busca\n      tentativas: 0,\n      respostaChamado: `Chamado registrado com sucesso!\\n• Protocolo: ${protocolo}\\n• Status: Aberto\\n\\nUm atendente humano já recebeu seu caso e dará continuidade em breve. Enquanto isso, estou buscando uma solução rápida para você...`\n    }\n  }];\n}\n\nif (listaNao.includes(normalizado)) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: '',\n      tentativas: 0,\n      acao: 'continuar',\n      resposta: 'Sem problemas! Por favor, envie novamente a descrição do seu problema com os detalhes corretos.'\n    }\n  }];\n}\n\n// Qualquer outra resposta: incrementa tentativas\nconst novasTentativas = tentativasAtuais + 1;\n\nif (novasTentativas >= 3) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: '',\n      tentativas: 0,\n      acao: 'continuar',\n      resposta: 'Como não consegui confirmar após 3 tentativas, vamos recomeçar essa etapa. Por favor, descreva novamente o seu problema.'\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    telefone: registro.telefone,\n    etapa: 'confirmando',\n    descricao: registro.descricao,\n    tentativas: novasTentativas,\n    acao: 'continuar',\n    resposta: `Não entendi sua resposta (tentativa ${novasTentativas}/3). A descrição abaixo está correta?\\n\\n\"${registro.descricao}\"\\n\\nPor favor, responda apenas SIM ou NÃO.`\n  }\n}];"
+        "jsCode": "const registro = $('Roteador por etapa').first().json;\nconst textoOriginal = ($('Definir texto final').first().json.texto || '').trim();\nconst tentativasAtuais = Number(registro.tentativas || 0);\n\n// Normaliza: minúsculas, remove acentos (NFD) e remove pontuação/espaços extras\nconst normalizado = textoOriginal\n  .toLowerCase()\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^\\w\\s]/g, '')\n  .trim();\n\nconst listaSim = ['sim', 's', 'si', 'yes', 'correto', 'confirmo', 'isso', 'isso mesmo', 'ok', 'certo', 'exato'];\nconst listaNao = ['nao', 'n', 'no', 'errado', 'incorreto', 'corrigir', 'alterar', 'mudar', 'refazer'];\n\nif (listaSim.includes(normalizado)) {\n  // Gera protocolo único: CH-YYYYMMDD-XXXX\n  const agora = new Date();\n  const ano = agora.getFullYear();\n  const mes = String(agora.getMonth() + 1).padStart(2, '0');\n  const dia = String(agora.getDate()).padStart(2, '0');\n  const sufixo = Math.random().toString(36).substring(2, 6).toUpperCase();\n  const protocolo = `CH-${ano}${mes}${dia}-${sufixo}`;\n\n  const tipoEntrada = $('Definir texto final').first().json.tipo || 'texto';\n\n  return [{\n    json: {\n      acao: 'abrir_chamado',\n      protocolo,\n      telefone: registro.telefone,\n      nome: registro.nome,\n      email: registro.email,\n      celular: registro.celular,\n      descricao: registro.descricao,\n      origem_midia: tipoEntrada,\n      status: 'aberto',\n      etapa: 'avaliando_resposta', // Já prepara para ir direto à avaliação após a busca\n      tentativas: 0,\n      respostaChamado: `Chamado registrado com sucesso!\\n• Protocolo: ${protocolo}\\n• Status: Aberto\\n\\nUm atendente humano já recebeu seu caso e dará continuidade em breve. Enquanto isso, estou buscando uma solução rápida para você...`\n    }\n  }];\n}\n\nif (listaNao.includes(normalizado)) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: '',\n      tentativas: 0,\n      acao: 'continuar',\n      resposta: 'Sem problemas! Por favor, envie novamente a descrição do seu problema com os detalhes corretos.'\n    }\n  }];\n}\n\n// Qualquer outra resposta: incrementa tentativas\nconst novasTentativas = tentativasAtuais + 1;\n\nif (novasTentativas >= 3) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: '',\n      tentativas: 0,\n      acao: 'continuar',\n      resposta: 'Como não consegui confirmar após 3 tentativas, vamos recomeçar essa etapa. Por favor, descreva novamente o seu problema.'\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    telefone: registro.telefone,\n    etapa: 'confirmando',\n    descricao: registro.descricao,\n    tentativas: novasTentativas,\n    acao: 'continuar',\n    resposta: `Não entendi sua resposta (tentativa ${novasTentativas}/3). A descrição abaixo está correta?\\n\\n\"${registro.descricao}\"\\n\\nPor favor, responda apenas SIM ou NÃO.`\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -922,11 +922,11 @@
         -32
       ],
       "id": "22e9179c-5198-4c1b-86d0-6afe41e558a2",
-      "name": "Code: Etapa Confirmar"
+      "name": "Etapa: confirmar transcrição"
     },
     {
       "parameters": {
-        "jsCode": "let resposta = '';\n\n// 0.1 Comando reiniciar\ntry {\n  const saidaReiniciar = $('Code: Reiniciado').first();\n  if (saidaReiniciar && saidaReiniciar.json.resposta) {\n    resposta = saidaReiniciar.json.resposta;\n  }\n} catch (erro) {}\n\n// 0.2 Etapa avaliando_resposta (quando não disparou nova busca)\nif (!resposta) {\n  try {\n    const saidaAvaliar = $('Code: Etapa Avaliar').first();\n    if (saidaAvaliar && saidaAvaliar.json.resposta) {\n      resposta = saidaAvaliar.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 0.3 Resultado da busca no Stack Exchange\nif (!resposta) {\n  try {\n    const saidaBusca = $('Code: Resultado Busca').first();\n    if (saidaBusca && saidaBusca.json.resposta) {\n      resposta = saidaBusca.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 1. Etapa \"descrevendo_ocorrencia\"\nif (!resposta) {\n  try {\n    const saidaDescricao = $('Code: Etapa Descrição').first();\n    if (saidaDescricao && saidaDescricao.json.resposta) {\n      resposta = saidaDescricao.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 2. Etapa \"confirmando\"\nif (!resposta) {\n  try {\n    const saidaConfirmar = $('Code: Etapa Confirmar').first();\n    if (saidaConfirmar && saidaConfirmar.json.resposta) {\n      resposta = saidaConfirmar.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 3. Etapa \"coletando_dados\"\nif (!resposta) {\n  try {\n    const saidaColeta = $('Code: Valida e Responde').first();\n    if (saidaColeta && saidaColeta.json.mensagemResposta) {\n      resposta = saidaColeta.json.mensagemResposta;\n    }\n  } catch (erro) {}\n}\n\n// 4. Etapa \"finalizado\" (ou qualquer etapa residual)\nif (!resposta) {\n  try {\n    const saidaSwitch = $('Verifica etapa').first();\n    if (saidaSwitch && saidaSwitch.json.etapa === 'finalizado') {\n      const protocolo = saidaSwitch.json.protocolo || 'não informado';\n      resposta = `Este atendimento (Protocolo: ${protocolo}) já foi finalizado. Se precisar abrir um novo chamado, envie a palavra reiniciar.`;\n    }\n  } catch (erro) {}\n}\n\n// 5. Retorna sempre um objeto padronizado com o campo \"resposta\"\nreturn [\n  {\n    json: {\n      resposta: resposta || 'Mensagem processada.'\n    }\n  }\n];"
+        "jsCode": "let resposta = '';\n\n// 0.1 Comando reiniciar\ntry {\n  const saidaReiniciar = $('Mensagem de reinício').first();\n  if (saidaReiniciar && saidaReiniciar.json.resposta) {\n    resposta = saidaReiniciar.json.resposta;\n  }\n} catch (erro) {}\n\n// 0.2 Etapa avaliando_resposta (quando não disparou nova busca)\nif (!resposta) {\n  try {\n    const saidaAvaliar = $('Etapa: avaliar se compreendeu').first();\n    if (saidaAvaliar && saidaAvaliar.json.resposta) {\n      resposta = saidaAvaliar.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 0.3 Resultado da busca no Stack Exchange\nif (!resposta) {\n  try {\n    const saidaBusca = $('Montar resposta da busca').first();\n    if (saidaBusca && saidaBusca.json.resposta) {\n      resposta = saidaBusca.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 1. Etapa \"descrevendo_ocorrencia\"\nif (!resposta) {\n  try {\n    const saidaDescricao = $('Etapa: receber descrição').first();\n    if (saidaDescricao && saidaDescricao.json.resposta) {\n      resposta = saidaDescricao.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 2. Etapa \"confirmando\"\nif (!resposta) {\n  try {\n    const saidaConfirmar = $('Etapa: confirmar transcrição').first();\n    if (saidaConfirmar && saidaConfirmar.json.resposta) {\n      resposta = saidaConfirmar.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 3. Etapa \"coletando_dados\"\nif (!resposta) {\n  try {\n    const saidaColeta = $('Validar cadastro e responder').first();\n    if (saidaColeta && saidaColeta.json.mensagemResposta) {\n      resposta = saidaColeta.json.mensagemResposta;\n    }\n  } catch (erro) {}\n}\n\n// 4. Etapa \"finalizado\" (ou qualquer etapa residual)\nif (!resposta) {\n  try {\n    const saidaSwitch = $('Roteador por etapa').first();\n    if (saidaSwitch && saidaSwitch.json.etapa === 'finalizado') {\n      const protocolo = saidaSwitch.json.protocolo || 'não informado';\n      resposta = `Este atendimento (Protocolo: ${protocolo}) já foi finalizado. Se precisar abrir um novo chamado, envie a palavra reiniciar.`;\n    }\n  } catch (erro) {}\n}\n\n// 5. Retorna sempre um objeto padronizado com o campo \"resposta\"\nreturn [\n  {\n    json: {\n      resposta: resposta || 'Mensagem processada.'\n    }\n  }\n];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -935,7 +935,7 @@
         -192
       ],
       "id": "a9231af6-5de8-4e89-9168-54e2f5cb8ad4",
-      "name": "Montar Resposta"
+      "name": "Montar resposta final"
     },
     {
       "parameters": {
@@ -949,7 +949,7 @@
           "conditions": [
             {
               "id": "7abbe059-2db2-4c7d-a409-85c453052b31",
-              "leftValue": "={{ $('Normalizar entrada').item.json.origem }}",
+              "leftValue": "={{ $('Normalizar mensagem').item.json.origem }}",
               "rightValue": "evolution",
               "operator": {
                 "type": "string",
@@ -969,7 +969,7 @@
         -192
       ],
       "id": "d52712ae-012b-4ee1-b00a-07e5ffe7d7f0",
-      "name": "Veio da evolution?"
+      "name": "Origem é WhatsApp? (resposta)"
     },
     {
       "parameters": {
@@ -983,7 +983,7 @@
           "conditions": [
             {
               "id": "53b0331e-c476-4aeb-b866-761c05a0a0c8",
-              "leftValue": "={{ $('Code: Valida e Responde').item.json.completo }}",
+              "leftValue": "={{ $('Validar cadastro e responder').item.json.completo }}",
               "rightValue": "",
               "operator": {
                 "type": "boolean",
@@ -1003,7 +1003,7 @@
         -480
       ],
       "id": "4ad74c99-5291-4678-80c6-6ccb351705b2",
-      "name": "Informações completas?"
+      "name": "Cadastro completo?"
     },
     {
       "parameters": {
@@ -1037,11 +1037,11 @@
         0
       ],
       "id": "883110e5-a51f-4922-a9bd-6767ddf2c5cd",
-      "name": "Tem cadastro?"
+      "name": "Conversa já existe?"
     },
     {
       "parameters": {
-        "jsCode": "// 1. Pega dados atuais da tabela ('Get row(s)' se já existia, ou 'cadastro -> coletando_dados' se é novo)\n/** @type {any} */\nlet registroAtual = {};\nlet primeiraMensagem = false;\n\nconst linhaExistente = $('Get row(s)').first()?.json;\n\nif (linhaExistente && linhaExistente.telefone) {\n  registroAtual = linhaExistente;\n  // Se estava finalizado e reabriu agora, trata como início de novo atendimento\n  if (linhaExistente.etapa === 'finalizado') {\n    primeiraMensagem = true;\n  }\n} else {\n  registroAtual = $('cadastro -> coletando_dados').first().json;\n  primeiraMensagem = true;\n}\n\nconst itemEntrada = $input.first().json || {};\nconst respostaBruta = itemEntrada.text || itemEntrada.output || '{}';\n\n// 2. Limpa blocos de markdown caso o modelo ignore o prompt\nconst textoLimpo = String(respostaBruta)\n  .replace(/```json/gi, '')\n  .replace(/```/g, '')\n  .trim();\n\n/** @type {any} */\nlet extraido = { nome: null, email: null, celular: null };\ntry {\n  const parsed = JSON.parse(textoLimpo);\n  if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {\n    extraido = parsed;\n  }\n} catch (e) {\n  // Mantém valores nulos se o JSON for inválido ou a IA falhar\n}\n\n// 3. Regex simples para validação e formatação do nome\nconst regexEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst emailValido = (typeof extraido.email === 'string' && regexEmail.test(extraido.email.trim()))\n  ? extraido.email.trim().toLowerCase()\n  : null;\n\nconst celularNumeros = (typeof extraido.celular === 'string' || typeof extraido.celular === 'number')\n  ? String(extraido.celular).replace(/\\D/g, '')\n  : '';\nconst celularValido = (celularNumeros.length >= 10 && celularNumeros.length <= 13)\n  ? celularNumeros\n  : null;\n\nconst nomeBruto = typeof extraido.nome === 'string' ? extraido.nome.trim() : '';\nconst nomeFormatado = nomeBruto\n  .toLowerCase()\n  .replace(/(?:^|\\s)\\S/g, (letra) => letra.toUpperCase())\n  .replace(/\\b(Da|De|Do|Das|Dos|E)\\b/g, (prep) => prep.toLowerCase());\nconst nomeValido = nomeFormatado.length >= 2 ? nomeFormatado : null;\n\n// 4. Mescla: só atualiza se a IA extraiu algo válido; caso contrário mantém o da tabela\nconst nomeFinal = nomeValido || registroAtual.nome || null;\nconst emailFinal = emailValido || registroAtual.email || null;\nconst celularFinal = celularValido || registroAtual.celular || null;\n\n// 5. Verifica o que ainda falta\nconst faltando = [];\nif (!nomeFinal) faltando.push('seu nome completo');\nif (!emailFinal) faltando.push('seu e-mail');\nif (!celularFinal) faltando.push('seu número de celular com DDD');\n\nconst completo = faltando.length === 0;\n\n// 6. Monta resposta inteligente (com saudação na 1ª mensagem e resumo ao concluir)\nlet tipoEntrada = 'texto';\ntry { tipoEntrada = $('Code: Texto final').first().json.tipo || 'texto'; } catch (e) {}\nconst avisoImagem = tipoEntrada === 'imagem'\n  ? 'Recebi sua imagem! Ainda não consigo analisá-la, mas vou sinalizá-la no chamado. '\n  : '';\nconst saudacao = (primeiraMensagem ? 'Olá! Seja bem-vindo ao suporte. ' : '') + avisoImagem;\nconst dicaAudio = primeiraMensagem ? ' (se preferir, você também pode enviar por áudio)' : '';\n\nconst mensagemResposta = completo\n  ? `${saudacao}Cadastro concluído! Registrei:\\n• Nome: ${nomeFinal}\\n• E-mail: ${emailFinal}\\n• Celular: ${celularFinal}\\n\\n(Se algum dado estiver errado, responda CORRIGIR DADOS).\\n\\nAgora, por favor, descreva qual é a sua ocorrência ou problema. Você pode enviar texto, áudio ou uma imagem com uma breve legenda.`\n  : `${saudacao}Para continuarmos, preciso que me informe: ${faltando.join(', ')}${dicaAudio}.`;\n\nreturn [{\n  json: {\n    telefone: registroAtual.telefone || $('Normalizar entrada').first().json.telefone,\n    nome: nomeFinal,\n    email: emailFinal,\n    celular: celularFinal,\n    completo,\n    mensagemResposta\n  }\n}];"
+        "jsCode": "// 1. Pega dados atuais da tabela ('Buscar conversa' se já existia, ou 'Criar conversa (coletando dados)' se é novo)\n/** @type {any} */\nlet registroAtual = {};\nlet primeiraMensagem = false;\n\nconst linhaExistente = $('Buscar conversa').first()?.json;\n\nif (linhaExistente && linhaExistente.telefone) {\n  registroAtual = linhaExistente;\n  // Se estava finalizado e reabriu agora, trata como início de novo atendimento\n  if (linhaExistente.etapa === 'finalizado') {\n    primeiraMensagem = true;\n  }\n} else {\n  registroAtual = $('Criar conversa (coletando dados)').first().json;\n  primeiraMensagem = true;\n}\n\nconst itemEntrada = $input.first().json || {};\nconst respostaBruta = itemEntrada.text || itemEntrada.output || '{}';\n\n// 2. Limpa blocos de markdown caso o modelo ignore o prompt\nconst textoLimpo = String(respostaBruta)\n  .replace(/```json/gi, '')\n  .replace(/```/g, '')\n  .trim();\n\n/** @type {any} */\nlet extraido = { nome: null, email: null, celular: null };\ntry {\n  const parsed = JSON.parse(textoLimpo);\n  if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {\n    extraido = parsed;\n  }\n} catch (e) {\n  // Mantém valores nulos se o JSON for inválido ou a IA falhar\n}\n\n// 3. Regex simples para validação e formatação do nome\nconst regexEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst emailValido = (typeof extraido.email === 'string' && regexEmail.test(extraido.email.trim()))\n  ? extraido.email.trim().toLowerCase()\n  : null;\n\nconst celularNumeros = (typeof extraido.celular === 'string' || typeof extraido.celular === 'number')\n  ? String(extraido.celular).replace(/\\D/g, '')\n  : '';\nconst celularValido = (celularNumeros.length >= 10 && celularNumeros.length <= 13)\n  ? celularNumeros\n  : null;\n\nconst nomeBruto = typeof extraido.nome === 'string' ? extraido.nome.trim() : '';\nconst nomeFormatado = nomeBruto\n  .toLowerCase()\n  .replace(/(?:^|\\s)\\S/g, (letra) => letra.toUpperCase())\n  .replace(/\\b(Da|De|Do|Das|Dos|E)\\b/g, (prep) => prep.toLowerCase());\nconst nomeValido = nomeFormatado.length >= 2 ? nomeFormatado : null;\n\n// 4. Mescla: só atualiza se a IA extraiu algo válido; caso contrário mantém o da tabela\nconst nomeFinal = nomeValido || registroAtual.nome || null;\nconst emailFinal = emailValido || registroAtual.email || null;\nconst celularFinal = celularValido || registroAtual.celular || null;\n\n// 5. Verifica o que ainda falta\nconst faltando = [];\nif (!nomeFinal) faltando.push('seu nome completo');\nif (!emailFinal) faltando.push('seu e-mail');\nif (!celularFinal) faltando.push('seu número de celular com DDD');\n\nconst completo = faltando.length === 0;\n\n// 6. Monta resposta inteligente (com saudação na 1ª mensagem e resumo ao concluir)\nlet tipoEntrada = 'texto';\ntry { tipoEntrada = $('Definir texto final').first().json.tipo || 'texto'; } catch (e) {}\nconst avisoImagem = tipoEntrada === 'imagem'\n  ? 'Recebi sua imagem! Ainda não consigo analisá-la, mas vou sinalizá-la no chamado. '\n  : '';\nconst saudacao = (primeiraMensagem ? 'Olá! Seja bem-vindo ao suporte. ' : '') + avisoImagem;\nconst dicaAudio = primeiraMensagem ? ' (se preferir, você também pode enviar por áudio)' : '';\n\nconst mensagemResposta = completo\n  ? `${saudacao}Cadastro concluído! Registrei:\\n• Nome: ${nomeFinal}\\n• E-mail: ${emailFinal}\\n• Celular: ${celularFinal}\\n\\n(Se algum dado estiver errado, responda CORRIGIR DADOS).\\n\\nAgora, por favor, descreva qual é a sua ocorrência ou problema. Você pode enviar texto, áudio ou uma imagem com uma breve legenda.`\n  : `${saudacao}Para continuarmos, preciso que me informe: ${faltando.join(', ')}${dicaAudio}.`;\n\nreturn [{\n  json: {\n    telefone: registroAtual.telefone || $('Normalizar mensagem').first().json.telefone,\n    nome: nomeFinal,\n    email: emailFinal,\n    celular: celularFinal,\n    completo,\n    mensagemResposta\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1050,7 +1050,7 @@
         -480
       ],
       "id": "a0f699e9-a117-475f-9dc3-076706002b4a",
-      "name": "Code: Valida e Responde"
+      "name": "Validar cadastro e responder"
     },
     {
       "parameters": {
@@ -1064,7 +1064,7 @@
           "conditions": [
             {
               "id": "a1423750-6bbd-4170-adc0-2c439595b850",
-              "leftValue": "={{ $('Normalizar entrada').item.json.tipo }}",
+              "leftValue": "={{ $('Normalizar mensagem').item.json.tipo }}",
               "rightValue": "audio",
               "operator": {
                 "type": "string",
@@ -1083,7 +1083,7 @@
         -16
       ],
       "id": "61fa86ee-7024-4d92-ac4d-08ef9b24b072",
-      "name": "audio?"
+      "name": "É áudio?"
     },
     {
       "parameters": {
@@ -1093,7 +1093,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{\n  JSON.stringify({\n    message: {\n      key: {\n        id: $('Normalizar entrada').first().json.media.messageId\n      }\n    },\n    convertToMp4: false\n  })\n}}\n",
+        "jsonBody": "={{\n  JSON.stringify({\n    message: {\n      key: {\n        id: $('Normalizar mensagem').first().json.media.messageId\n      }\n    },\n    convertToMp4: false\n  })\n}}\n",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -1103,7 +1103,7 @@
         -112
       ],
       "id": "06dbc29d-19d9-4653-9986-f781091d843f",
-      "name": "HTTP Request1",
+      "name": "Baixar áudio (Evolution)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "sQaEvCl3ZHTxHUBf",
@@ -1128,12 +1128,12 @@
         -112
       ],
       "id": "ea4a5223-c607-47e9-82ca-440816082cb7",
-      "name": "Convert to File",
+      "name": "Converter áudio em arquivo",
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "jsCode": "const entrada = $('Normalizar entrada').first().json;\nlet texto = entrada.texto || '';\n\nif (entrada.tipo === 'audio') {\n  const resGemini = $input.first().json || {};\n  const parts = resGemini?.content?.parts;\n\n  let transcricao = '';\n  if (Array.isArray(parts)) {\n    // Junta todas as partes de texto retornadas pelo Gemini (parts[0], parts[1], etc.)\n    transcricao = parts\n      .map((parte) => parte?.text || '')\n      .join('');\n  } else {\n    transcricao = resGemini?.text || resGemini?.output || '';\n  }\n\n  texto = String(transcricao).trim();\n  // Limpa chaves residuais caso o Gemini envolva pontuação ditada como { \"teste\" }\n  texto = texto.replace(/\\{\\s*([^}]+?)\\s*\\}/g, '$1').trim();\n}\n\nreturn [{\n  json: {\n    telefone: entrada.telefone,\n    origem: entrada.origem,\n    jid_resposta: entrada.jid_resposta,\n    tipo: entrada.tipo,\n    texto\n  }\n}];"
+        "jsCode": "const entrada = $('Normalizar mensagem').first().json;\nlet texto = entrada.texto || '';\n\nif (entrada.tipo === 'audio') {\n  const resGemini = $input.first().json || {};\n  const parts = resGemini?.content?.parts;\n\n  let transcricao = '';\n  if (Array.isArray(parts)) {\n    // Junta todas as partes de texto retornadas pelo Gemini (parts[0], parts[1], etc.)\n    transcricao = parts\n      .map((parte) => parte?.text || '')\n      .join('');\n  } else {\n    transcricao = resGemini?.text || resGemini?.output || '';\n  }\n\n  texto = String(transcricao).trim();\n  // Limpa chaves residuais caso o Gemini envolva pontuação ditada como { \"teste\" }\n  texto = texto.replace(/\\{\\s*([^}]+?)\\s*\\}/g, '$1').trim();\n}\n\nreturn [{\n  json: {\n    telefone: entrada.telefone,\n    origem: entrada.origem,\n    jid_resposta: entrada.jid_resposta,\n    tipo: entrada.tipo,\n    texto\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1142,7 +1142,7 @@
         0
       ],
       "id": "a820d4f4-ff3f-464d-8024-68045be598bc",
-      "name": "Code: Texto final"
+      "name": "Definir texto final"
     },
     {
       "parameters": {
@@ -1165,7 +1165,7 @@
         -112
       ],
       "id": "bbf33f3f-d60e-4656-8186-68a4ec8a12df",
-      "name": "Analyze audio",
+      "name": "Transcrever áudio (Gemini)",
       "retryOnFail": true,
       "waitBetweenTries": 2000,
       "credentials": {
@@ -1207,7 +1207,7 @@
         48
       ],
       "id": "0e3551a1-91a5-44cf-b277-4b8777480b0e",
-      "name": "Abriu chamado?"
+      "name": "Usuário confirmou?"
     },
     {
       "parameters": {
@@ -1221,14 +1221,14 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "protocolo": "={{ $('Code: Etapa Confirmar').first().json.protocolo }}",
-            "telefone": "={{ $('Code: Etapa Confirmar').first().json.telefone }}",
-            "nome": "={{ $('Code: Etapa Confirmar').first().json.nome }}",
-            "email": "={{ $('Code: Etapa Confirmar').first().json.email }}",
-            "descricao": "={{ $('Code: Etapa Confirmar').first().json.descricao }}",
-            "celular": "={{ $('Code: Etapa Confirmar').first().json.celular }}",
-            "origem_midia": "={{ $('Code: Etapa Confirmar').first().json.origem_midia }}",
-            "status": "={{ $('Code: Etapa Confirmar').first().json.status }}",
+            "protocolo": "={{ $('Etapa: confirmar transcrição').first().json.protocolo }}",
+            "telefone": "={{ $('Etapa: confirmar transcrição').first().json.telefone }}",
+            "nome": "={{ $('Etapa: confirmar transcrição').first().json.nome }}",
+            "email": "={{ $('Etapa: confirmar transcrição').first().json.email }}",
+            "descricao": "={{ $('Etapa: confirmar transcrição').first().json.descricao }}",
+            "celular": "={{ $('Etapa: confirmar transcrição').first().json.celular }}",
+            "origem_midia": "={{ $('Etapa: confirmar transcrição').first().json.origem_midia }}",
+            "status": "={{ $('Etapa: confirmar transcrição').first().json.status }}",
             "criado_em": "={{ $now.toISO() }}"
           },
           "matchingColumns": [],
@@ -1336,7 +1336,7 @@
         -16
       ],
       "id": "cf6246bf-e188-42a1-8d3d-72dd55b9d7d5",
-      "name": "Insert row"
+      "name": "Registrar chamado"
     },
     {
       "parameters": {
@@ -1352,14 +1352,14 @@
           "conditions": [
             {
               "keyName": "telefone",
-              "keyValue": "={{ $('Code: Etapa Confirmar').first().json.telefone }}"
+              "keyValue": "={{ $('Etapa: confirmar transcrição').first().json.telefone }}"
             }
           ]
         },
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "protocolo": "={{ $('Code: Etapa Confirmar').first().json.protocolo }}",
+            "protocolo": "={{ $('Etapa: confirmar transcrição').first().json.protocolo }}",
             "etapa": "avaliando_resposta",
             "tentativas": 0,
             "atualizado_em": "={{ $now.toISO() }}"
@@ -1469,7 +1469,7 @@
         -16
       ],
       "id": "2ea1fc6d-56dd-4927-b1c6-98d6b16ef207",
-      "name": "Update row(s)1"
+      "name": "Salvar protocolo na conversa"
     },
     {
       "parameters": {
@@ -1479,7 +1479,7 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{\n  JSON.stringify({\n    number: $('Normalizar entrada').first().json.jid_resposta,\n    text: $('Code: Etapa Confirmar').first().json.respostaChamado\n  })\n}}",
+        "jsonBody": "={{\n  JSON.stringify({\n    number: $('Normalizar mensagem').first().json.jid_resposta,\n    text: $('Etapa: confirmar transcrição').first().json.respostaChamado\n  })\n}}",
         "options": {}
       },
       "type": "n8n-nodes-base.httpRequest",
@@ -1489,7 +1489,7 @@
         -32
       ],
       "id": "e57b88f9-addd-455b-8468-ea429991ebd7",
-      "name": "HTTP Request2",
+      "name": "Avisar chamado registrado (WhatsApp)",
       "credentials": {
         "httpHeaderAuth": {
           "id": "sQaEvCl3ZHTxHUBf",
@@ -1510,7 +1510,7 @@
           "conditions": [
             {
               "id": "7abbe059-2db2-4c7d-a409-85c453052b31",
-              "leftValue": "={{ $('Normalizar entrada').item.json.origem }}",
+              "leftValue": "={{ $('Normalizar mensagem').item.json.origem }}",
               "rightValue": "evolution",
               "operator": {
                 "type": "string",
@@ -1530,16 +1530,16 @@
         -16
       ],
       "id": "8e6efff1-4c88-4ee7-bb94-509ed0605378",
-      "name": "Veio da evolution?1"
+      "name": "Origem é WhatsApp? (aviso de chamado)"
     },
     {
       "parameters": {
         "promptType": "define",
-        "text": "={{ ($('Code: Etapa Avaliar').isExecuted ? $('Code: Etapa Avaliar').first().json.descricao : $('Code: Etapa Confirmar').first().json.descricao) || 'erro sistema ti' }}\n",
+        "text": "={{ ($('Etapa: avaliar se compreendeu').isExecuted ? $('Etapa: avaliar se compreendeu').first().json.descricao : $('Etapa: confirmar transcrição').first().json.descricao) || 'erro sistema ti' }}\n",
         "messages": {
           "messageValues": [
             {
-              "message": "=Você é um especialista em suporte de TI. Converta o problema relatado pelo usuário em uma consulta de busca curta em inglês (3 a 6 palavras-chave técnicas) para pesquisar no Stack Overflow / Super User. Escolha também a base pública: \"stackoverflow\" para programação, código, bancos de dados, APIs e ferramentas de desenvolvimento; \"superuser\" para todo o resto (impressora e outros equipamentos, Windows, Office, rede, celular, e-mail e aplicativos em geral). Responda APENAS no formato: base | palavras-chave (palavras-chave em inglês, sem aspas, sem apóstrofos, sem pontuação e sem explicações). Exemplos: \"stackoverflow | python modulenotfounderror pip\" ou \"superuser | printer not printing windows\".\n\nProblema: {{ ($('Code: Etapa Avaliar').isExecuted ? $('Code: Etapa Avaliar').first().json.descricao : $('Code: Etapa Confirmar').first().json.descricao) || 'erro sistema ti' }} (Tentativa de busca número {{ $('Code: Etapa Avaliar').isExecuted ? $('Code: Etapa Avaliar').first().json.tentativaBusca : 0 }}).\n\nRegra por tentativa (use o número informado acima; as consultas de cada tentativa DEVEM ser diferentes entre si):\n- Tentativa 0: palavras-chave mais diretas do problema, sem apóstrofos nem pontuação.\n- Tentativa 1: AMPLIE a busca. Remova detalhes específicos e use apenas o produto/sistema e o sintoma geral, em 2 a 4 palavras (exemplo: windows boot problem).\n- Tentativa 2: MUDE O ÂNGULO. Use sinônimos e termos relacionados, como a causa provável, a mensagem de erro típica ou a ferramenta de reparo (exemplo: windows startup repair bootrec), sem repetir as combinações das tentativas 0 e 1.\n"
+              "message": "=Você é um especialista em suporte de TI. Converta o problema relatado pelo usuário em uma consulta de busca curta em inglês (3 a 6 palavras-chave técnicas) para pesquisar no Stack Overflow / Super User. Escolha também a base pública: \"stackoverflow\" para programação, código, bancos de dados, APIs e ferramentas de desenvolvimento; \"superuser\" para todo o resto (impressora e outros equipamentos, Windows, Office, rede, celular, e-mail e aplicativos em geral). Responda APENAS no formato: base | palavras-chave (palavras-chave em inglês, sem aspas, sem apóstrofos, sem pontuação e sem explicações). Exemplos: \"stackoverflow | python modulenotfounderror pip\" ou \"superuser | printer not printing windows\".\n\nProblema: {{ ($('Etapa: avaliar se compreendeu').isExecuted ? $('Etapa: avaliar se compreendeu').first().json.descricao : $('Etapa: confirmar transcrição').first().json.descricao) || 'erro sistema ti' }} (Tentativa de busca número {{ $('Etapa: avaliar se compreendeu').isExecuted ? $('Etapa: avaliar se compreendeu').first().json.tentativaBusca : 0 }}).\n\nRegra por tentativa (use o número informado acima; as consultas de cada tentativa DEVEM ser diferentes entre si):\n- Tentativa 0: palavras-chave mais diretas do problema, sem apóstrofos nem pontuação.\n- Tentativa 1: AMPLIE a busca. Remova detalhes específicos e use apenas o produto/sistema e o sintoma geral, em 2 a 4 palavras (exemplo: windows boot problem).\n- Tentativa 2: MUDE O ÂNGULO. Use sinônimos e termos relacionados, como a causa provável, a mensagem de erro típica ou a ferramenta de reparo (exemplo: windows startup repair bootrec), sem repetir as combinações das tentativas 0 e 1.\n"
             }
           ]
         },
@@ -1552,7 +1552,7 @@
         -32
       ],
       "id": "f92c84a3-9bab-4aa6-ab0b-eaa5edae25a1",
-      "name": "Basic LLM Chain1",
+      "name": "Gerar consulta de busca (IA)",
       "onError": "continueRegularOutput"
     },
     {
@@ -1567,7 +1567,7 @@
         128
       ],
       "id": "fd447085-613c-4009-ab53-a9278dbe75d7",
-      "name": "Google Gemini Chat Model1",
+      "name": "Gemini: consulta de busca",
       "credentials": {
         "googlePalmApi": {
           "id": "4NVnY6ggyAhUb9IH",
@@ -1595,7 +1595,7 @@
             },
             {
               "name": "q",
-              "value": "={{ String($json.text || $json.output || ($('Code: Etapa Confirmar').isExecuted ? $('Code: Etapa Confirmar').first().json.descricao : $('Code: Etapa Avaliar').first().json.descricao)).replace(/^\\s*(stackoverflow|superuser)\\s*[|:\\-]\\s*/i, '').replace(/['\"]/g, '').trim() }}\n"
+              "value": "={{ String($json.text || $json.output || ($('Etapa: confirmar transcrição').isExecuted ? $('Etapa: confirmar transcrição').first().json.descricao : $('Etapa: avaliar se compreendeu').first().json.descricao)).replace(/^\\s*(stackoverflow|superuser)\\s*[|:\\-]\\s*/i, '').replace(/['\"]/g, '').trim() }}\n"
             }
           ]
         },
@@ -1608,7 +1608,7 @@
         -32
       ],
       "id": "ce4db82e-7175-424e-9c0d-0f8293db368d",
-      "name": "HTTP Request3",
+      "name": "Buscar no Stack Exchange",
       "onError": "continueRegularOutput"
     },
     {
@@ -1622,12 +1622,12 @@
         -32
       ],
       "id": "c597d6a5-8b94-4655-bce0-86908bdcb097",
-      "name": "Code: Filtrar Resultados"
+      "name": "Filtrar 3 melhores resultados"
     },
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Problema do usuário: {{ ($('Code: Etapa Confirmar').isExecuted ? $('Code: Etapa Confirmar').first().json.descricao : $('Code: Etapa Avaliar').first().json.descricao) || 'Problema técnico' }}\n\nResultados encontrados na base pública:\n{{ $json.contextoTexto }}\n",
+        "text": "=Problema do usuário: {{ ($('Etapa: confirmar transcrição').isExecuted ? $('Etapa: confirmar transcrição').first().json.descricao : $('Etapa: avaliar se compreendeu').first().json.descricao) || 'Problema técnico' }}\n\nResultados encontrados na base pública:\n{{ $json.contextoTexto }}\n",
         "messages": {
           "messageValues": [
             {
@@ -1644,7 +1644,7 @@
         -32
       ],
       "id": "fd304b24-7b32-4021-8321-127411a0a382",
-      "name": "Basic LLM Chain2",
+      "name": "Resumir resultados em português (IA)",
       "onError": "continueRegularOutput"
     },
     {
@@ -1659,7 +1659,7 @@
         128
       ],
       "id": "8d1c6d02-aeae-46cd-8379-337f8119af2a",
-      "name": "Google Gemini Chat Model2",
+      "name": "Gemini: resumo dos resultados",
       "credentials": {
         "googlePalmApi": {
           "id": "4NVnY6ggyAhUb9IH",
@@ -1669,7 +1669,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const filtro = $('Code: Filtrar Resultados').first().json;\nconst resGemini = $input.first().json || {};\nconst resumo = String(resGemini.text || resGemini.output || '').trim();\n\n// Fallback unificado: cobre busca vazia, problema fora de TI (SEM_RESULTADOS) ou falha/erro de API\nif (!filtro.encontrou || !resumo || resumo.includes('SEM_RESULTADOS')) {\n  return [{\n    json: {\n      resposta: 'Não encontrei uma solução exata na base de conhecimento para esse erro, mas seu chamado já está registrado. Responda SIM para encerrar ou NÃO para eu tentar outra busca.'\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    resposta: `Encontrei algumas orientações que podem ajudar:\\n\\n${resumo}\\n\\nFicou compreendido? Responda SIM ou NÃO.`\n  }\n}];"
+        "jsCode": "const filtro = $('Filtrar 3 melhores resultados').first().json;\nconst resGemini = $input.first().json || {};\nconst resumo = String(resGemini.text || resGemini.output || '').trim();\n\n// Fallback unificado: cobre busca vazia, problema fora de TI (SEM_RESULTADOS) ou falha/erro de API\nif (!filtro.encontrou || !resumo || resumo.includes('SEM_RESULTADOS')) {\n  return [{\n    json: {\n      resposta: 'Não encontrei uma solução exata na base de conhecimento para esse erro, mas seu chamado já está registrado. Responda SIM para encerrar ou NÃO para eu tentar outra busca.'\n    }\n  }];\n}\n\nreturn [{\n  json: {\n    resposta: `Encontrei algumas orientações que podem ajudar:\\n\\n${resumo}\\n\\nFicou compreendido? Responda SIM ou NÃO.`\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1678,7 +1678,7 @@
         -32
       ],
       "id": "335aac83-bb3e-441f-a04d-6344513a7b34",
-      "name": "Code: Resultado Busca"
+      "name": "Montar resposta da busca"
     },
     {
       "parameters": {
@@ -1712,7 +1712,7 @@
         384
       ],
       "id": "c752e4e9-08fe-4f24-8936-1e22735a3d5d",
-      "name": "Reiniciar?"
+      "name": "Comando reiniciar?"
     },
     {
       "parameters": {
@@ -1728,7 +1728,7 @@
           "conditions": [
             {
               "keyName": "telefone",
-              "keyValue": "={{ $('Code: Texto final').first().json.telefone }}"
+              "keyValue": "={{ $('Definir texto final').first().json.telefone }}"
             }
           ]
         },
@@ -1741,7 +1741,7 @@
         288
       ],
       "id": "ff2a4006-96ee-4f1f-8c63-47bd6a3442da",
-      "name": "Delete row(s)",
+      "name": "Apagar conversa",
       "alwaysOutputData": true
     },
     {
@@ -1755,11 +1755,11 @@
         288
       ],
       "id": "17e382e3-e2bc-44af-99b5-1164dd404ffa",
-      "name": "Code: Reiniciado"
+      "name": "Mensagem de reinício"
     },
     {
       "parameters": {
-        "jsCode": "const registro = $('Verifica etapa').first().json;\nconst textoOriginal = ($('Code: Texto final').first().json.texto || '').trim();\nconst tentativasAtuais = Number(registro.tentativas || 0);\n\nconst normalizado = textoOriginal\n  .toLowerCase()\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^\\w\\s]/g, '')\n  .trim();\n\nconst listaSim = ['sim', 's', 'si', 'yes', 'compreendido', 'entendi', 'resolveu', 'ajudou', 'ok', 'perfeito', 'obrigado'];\nconst listaNao = ['nao', 'n', 'no', 'ainda nao', 'nao entendi', 'nao resolveu', 'outro', 'outra'];\n\n// 1. Usuário compreendeu / resolveu -> Encerra atendimento\nif (listaSim.includes(normalizado)) {\n  return [{\n    json: {\n      acao: 'finalizar',\n      telefone: registro.telefone,\n      etapa: 'finalizado',\n      tentativas: 0,\n      resposta: `Que ótimo que ajudou, ${registro.nome}! Seu chamado segue registrado sob o protocolo ${registro.protocolo} para acompanhamento da equipe, se necessário. Atendimento finalizado. Quando precisar, é só mandar uma nova mensagem!`\n    }\n  }];\n}\n\n// 2. Usuário NÃO compreendeu -> Tenta nova busca (até 2 novas tentativas)\nif (listaNao.includes(normalizado)) {\n  const novasTentativas = tentativasAtuais + 1;\n\n  if (novasTentativas <= 2) {\n    return [{\n      json: {\n        acao: 'nova_busca',\n        telefone: registro.telefone,\n        etapa: 'avaliando_resposta',\n        tentativas: novasTentativas,\n        descricao: registro.descricao,\n        feedbackUsuario: textoOriginal,\n        tentativaBusca: novasTentativas,\n        resposta: ''\n      }\n    }];\n  }\n\n  // Esgotou as 2 novas buscas -> Transfere para atendimento humano\n  return [{\n    json: {\n      acao: 'humano',\n      telefone: registro.telefone,\n      etapa: 'finalizado',\n      tentativas: 0,\n      resposta: `Entendi! Como já tentamos diferentes abordagens por aqui, vou manter seu chamado (${registro.protocolo}) em prioridade para que um especialista humano assuma o atendimento e te ajude diretamente.`\n    }\n  }];\n}\n\n// 3. Resposta fora de Sim/Não -> Pergunta novamente sem alterar tentativa de busca\nreturn [{\n  json: {\n    acao: 'repetir_pergunta',\n    telefone: registro.telefone,\n    etapa: 'avaliando_resposta',\n    tentativas: tentativasAtuais,\n    resposta: 'Por favor, responda apenas SIM se a orientação ficou compreendida ou NÃO se precisar que eu busque outra abordagem.'\n  }\n}];"
+        "jsCode": "const registro = $('Roteador por etapa').first().json;\nconst textoOriginal = ($('Definir texto final').first().json.texto || '').trim();\nconst tentativasAtuais = Number(registro.tentativas || 0);\n\nconst normalizado = textoOriginal\n  .toLowerCase()\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^\\w\\s]/g, '')\n  .trim();\n\nconst listaSim = ['sim', 's', 'si', 'yes', 'compreendido', 'entendi', 'resolveu', 'ajudou', 'ok', 'perfeito', 'obrigado'];\nconst listaNao = ['nao', 'n', 'no', 'ainda nao', 'nao entendi', 'nao resolveu', 'outro', 'outra'];\n\n// 1. Usuário compreendeu / resolveu -> Encerra atendimento\nif (listaSim.includes(normalizado)) {\n  return [{\n    json: {\n      acao: 'finalizar',\n      telefone: registro.telefone,\n      etapa: 'finalizado',\n      tentativas: 0,\n      resposta: `Que ótimo que ajudou, ${registro.nome}! Seu chamado segue registrado sob o protocolo ${registro.protocolo} para acompanhamento da equipe, se necessário. Atendimento finalizado. Quando precisar, é só mandar uma nova mensagem!`\n    }\n  }];\n}\n\n// 2. Usuário NÃO compreendeu -> Tenta nova busca (até 2 novas tentativas)\nif (listaNao.includes(normalizado)) {\n  const novasTentativas = tentativasAtuais + 1;\n\n  if (novasTentativas <= 2) {\n    return [{\n      json: {\n        acao: 'nova_busca',\n        telefone: registro.telefone,\n        etapa: 'avaliando_resposta',\n        tentativas: novasTentativas,\n        descricao: registro.descricao,\n        feedbackUsuario: textoOriginal,\n        tentativaBusca: novasTentativas,\n        resposta: ''\n      }\n    }];\n  }\n\n  // Esgotou as 2 novas buscas -> Transfere para atendimento humano\n  return [{\n    json: {\n      acao: 'humano',\n      telefone: registro.telefone,\n      etapa: 'finalizado',\n      tentativas: 0,\n      resposta: `Entendi! Como já tentamos diferentes abordagens por aqui, vou manter seu chamado (${registro.protocolo}) em prioridade para que um especialista humano assuma o atendimento e te ajude diretamente.`\n    }\n  }];\n}\n\n// 3. Resposta fora de Sim/Não -> Pergunta novamente sem alterar tentativa de busca\nreturn [{\n  json: {\n    acao: 'repetir_pergunta',\n    telefone: registro.telefone,\n    etapa: 'avaliando_resposta',\n    tentativas: tentativasAtuais,\n    resposta: 'Por favor, responda apenas SIM se a orientação ficou compreendida ou NÃO se precisar que eu busque outra abordagem.'\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1768,7 +1768,7 @@
         320
       ],
       "id": "24922308-5bb2-496e-8a6c-322fae11bd5c",
-      "name": "Code: Etapa Avaliar"
+      "name": "Etapa: avaliar se compreendeu"
     },
     {
       "parameters": {
@@ -1900,7 +1900,7 @@
         320
       ],
       "id": "22e93b8b-5e07-4061-a6d1-85dd53cdc6b8",
-      "name": "Update row(s)2"
+      "name": "Salvar avaliação"
     },
     {
       "parameters": {
@@ -1914,7 +1914,7 @@
           "conditions": [
             {
               "id": "6c716869-0e65-41e6-a120-507b0a89900e",
-              "leftValue": "={{ $('Code: Etapa Avaliar').first().json.acao }}",
+              "leftValue": "={{ $('Etapa: avaliar se compreendeu').first().json.acao }}",
               "rightValue": "nova_busca",
               "operator": {
                 "type": "string",
@@ -1939,160 +1939,160 @@
   ],
   "pinData": {},
   "connections": {
-    "Webhook": {
+    "Receber mensagem (Webhook)": {
       "main": [
         [
           {
-            "node": "Normalizar entrada",
+            "node": "Normalizar mensagem",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Get row(s)": {
+    "Buscar conversa": {
       "main": [
         [
           {
-            "node": "Tem cadastro?",
+            "node": "Conversa já existe?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "descrevendo_ocorrencia -> confirmando": {
+    "Avançar para confirmação": {
       "main": [
         [
           {
-            "node": "Montar Resposta",
+            "node": "Montar resposta final",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "confirmando -> buscando_solucao": {
+    "Salvar resposta à confirmação": {
       "main": [
         [
           {
-            "node": "Montar Resposta",
+            "node": "Montar resposta final",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Verifica etapa": {
+    "Roteador por etapa": {
       "main": [
         [
           {
-            "node": "Basic LLM Chain",
+            "node": "Extrair nome, e-mail e celular (IA)",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Code: Etapa Descrição",
+            "node": "Etapa: receber descrição",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Code: Etapa Confirmar",
+            "node": "Etapa: confirmar transcrição",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Code: Etapa Avaliar",
+            "node": "Etapa: avaliar se compreendeu",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Montar Resposta",
+            "node": "Montar resposta final",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Google Gemini Chat Model": {
+    "Gemini: extração de dados": {
       "ai_languageModel": [
         [
           {
-            "node": "Basic LLM Chain",
+            "node": "Extrair nome, e-mail e celular (IA)",
             "type": "ai_languageModel",
             "index": 0
           }
         ]
       ]
     },
-    "Basic LLM Chain": {
+    "Extrair nome, e-mail e celular (IA)": {
       "main": [
         [
           {
-            "node": "Code: Valida e Responde",
+            "node": "Validar cadastro e responder",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Update row(s)": {
+    "Salvar dados do cadastro": {
       "main": [
         [
           {
-            "node": "Informações completas?",
+            "node": "Cadastro completo?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "coletando_dados -> descrevendo_ocorrencia": {
+    "Avançar para descrição": {
       "main": [
         [
           {
-            "node": "Montar Resposta",
+            "node": "Montar resposta final",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "cadastro -> coletando_dados": {
+    "Criar conversa (coletando dados)": {
       "main": [
         [
           {
-            "node": "Basic LLM Chain",
+            "node": "Extrair nome, e-mail e celular (IA)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Normalizar entrada": {
+    "Normalizar mensagem": {
       "main": [
         [
           {
-            "node": "ignorar?",
+            "node": "Mensagem válida?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "ignorar?": {
+    "Mensagem válida?": {
       "main": [
         [
           {
-            "node": "audio?",
+            "node": "É áudio?",
             "type": "main",
             "index": 0
           }
@@ -2100,44 +2100,44 @@
         []
       ]
     },
-    "Code: Etapa Descrição": {
+    "Etapa: receber descrição": {
       "main": [
         [
           {
-            "node": "descrevendo_ocorrencia -> confirmando",
+            "node": "Avançar para confirmação",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code: Etapa Confirmar": {
+    "Etapa: confirmar transcrição": {
       "main": [
         [
           {
-            "node": "Abriu chamado?",
+            "node": "Usuário confirmou?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Montar Resposta": {
+    "Montar resposta final": {
       "main": [
         [
           {
-            "node": "Veio da evolution?",
+            "node": "Origem é WhatsApp? (resposta)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Veio da evolution?": {
+    "Origem é WhatsApp? (resposta)": {
       "main": [
         [
           {
-            "node": "HTTP Request",
+            "node": "Enviar resposta (WhatsApp)",
             "type": "main",
             "index": 0
           }
@@ -2145,313 +2145,313 @@
         []
       ]
     },
-    "Informações completas?": {
+    "Cadastro completo?": {
       "main": [
         [
           {
-            "node": "coletando_dados -> descrevendo_ocorrencia",
+            "node": "Avançar para descrição",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Montar Resposta",
+            "node": "Montar resposta final",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Tem cadastro?": {
+    "Conversa já existe?": {
       "main": [
         [
           {
-            "node": "Verifica etapa",
+            "node": "Roteador por etapa",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "cadastro -> coletando_dados",
+            "node": "Criar conversa (coletando dados)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code: Valida e Responde": {
+    "Validar cadastro e responder": {
       "main": [
         [
           {
-            "node": "Update row(s)",
+            "node": "Salvar dados do cadastro",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "audio?": {
+    "É áudio?": {
       "main": [
         [
           {
-            "node": "HTTP Request1",
+            "node": "Baixar áudio (Evolution)",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Code: Texto final",
+            "node": "Definir texto final",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "HTTP Request1": {
+    "Baixar áudio (Evolution)": {
       "main": [
         [
           {
-            "node": "Convert to File",
+            "node": "Converter áudio em arquivo",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Convert to File": {
+    "Converter áudio em arquivo": {
       "main": [
         [
           {
-            "node": "Analyze audio",
+            "node": "Transcrever áudio (Gemini)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code: Texto final": {
+    "Definir texto final": {
       "main": [
         [
           {
-            "node": "Reiniciar?",
+            "node": "Comando reiniciar?",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Analyze audio": {
+    "Transcrever áudio (Gemini)": {
       "main": [
         [
           {
-            "node": "Code: Texto final",
+            "node": "Definir texto final",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Abriu chamado?": {
+    "Usuário confirmou?": {
       "main": [
         [
           {
-            "node": "Insert row",
+            "node": "Registrar chamado",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "confirmando -> buscando_solucao",
+            "node": "Salvar resposta à confirmação",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Insert row": {
+    "Registrar chamado": {
       "main": [
         [
           {
-            "node": "Update row(s)1",
+            "node": "Salvar protocolo na conversa",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Veio da evolution?1": {
+    "Origem é WhatsApp? (aviso de chamado)": {
       "main": [
         [
           {
-            "node": "HTTP Request2",
+            "node": "Avisar chamado registrado (WhatsApp)",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Basic LLM Chain1",
+            "node": "Gerar consulta de busca (IA)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Update row(s)1": {
+    "Salvar protocolo na conversa": {
       "main": [
         [
           {
-            "node": "Veio da evolution?1",
+            "node": "Origem é WhatsApp? (aviso de chamado)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "HTTP Request2": {
+    "Avisar chamado registrado (WhatsApp)": {
       "main": [
         [
           {
-            "node": "Basic LLM Chain1",
+            "node": "Gerar consulta de busca (IA)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Google Gemini Chat Model1": {
+    "Gemini: consulta de busca": {
       "ai_languageModel": [
         [
           {
-            "node": "Basic LLM Chain1",
+            "node": "Gerar consulta de busca (IA)",
             "type": "ai_languageModel",
             "index": 0
           }
         ]
       ]
     },
-    "Basic LLM Chain1": {
+    "Gerar consulta de busca (IA)": {
       "main": [
         [
           {
-            "node": "HTTP Request3",
+            "node": "Buscar no Stack Exchange",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "HTTP Request3": {
+    "Buscar no Stack Exchange": {
       "main": [
         [
           {
-            "node": "Code: Filtrar Resultados",
+            "node": "Filtrar 3 melhores resultados",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code: Filtrar Resultados": {
+    "Filtrar 3 melhores resultados": {
       "main": [
         [
           {
-            "node": "Basic LLM Chain2",
+            "node": "Resumir resultados em português (IA)",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Google Gemini Chat Model2": {
+    "Gemini: resumo dos resultados": {
       "ai_languageModel": [
         [
           {
-            "node": "Basic LLM Chain2",
+            "node": "Resumir resultados em português (IA)",
             "type": "ai_languageModel",
             "index": 0
           }
         ]
       ]
     },
-    "Basic LLM Chain2": {
+    "Resumir resultados em português (IA)": {
       "main": [
         [
           {
-            "node": "Code: Resultado Busca",
+            "node": "Montar resposta da busca",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code: Resultado Busca": {
+    "Montar resposta da busca": {
       "main": [
         [
           {
-            "node": "Montar Resposta",
+            "node": "Montar resposta final",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Reiniciar?": {
+    "Comando reiniciar?": {
       "main": [
         [
           {
-            "node": "Delete row(s)",
+            "node": "Apagar conversa",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Get row(s)",
+            "node": "Buscar conversa",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Delete row(s)": {
+    "Apagar conversa": {
       "main": [
         [
           {
-            "node": "Code: Reiniciado",
+            "node": "Mensagem de reinício",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code: Reiniciado": {
+    "Mensagem de reinício": {
       "main": [
         [
           {
-            "node": "Montar Resposta",
+            "node": "Montar resposta final",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code: Etapa Avaliar": {
+    "Etapa: avaliar se compreendeu": {
       "main": [
         [
           {
-            "node": "Update row(s)2",
+            "node": "Salvar avaliação",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Update row(s)2": {
+    "Salvar avaliação": {
       "main": [
         [
           {
@@ -2466,14 +2466,14 @@
       "main": [
         [
           {
-            "node": "Basic LLM Chain1",
+            "node": "Gerar consulta de busca (IA)",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Montar Resposta",
+            "node": "Montar resposta final",
             "type": "main",
             "index": 0
           }

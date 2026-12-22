@@ -94,9 +94,9 @@ O JSON do workflow referencia as tabelas pelo ID interno (`conversas`: `J0GKoUpp
 2. **Credencial da Evolution API:** crie uma credencial **Header Auth** (`Header Auth account`) com **Name:** `apikey` e **Value:** o mesmo valor de `AUTHENTICATION_API_KEY` do seu `.env`.
 3. **Importar:** em **Workflows**, menu **`...`** > **Import from File...** > `workflows/suporte-whatsapp-estados.json`.
 4. **Vincular tabelas e credenciais:**
-   * Nós de **Data table** (`Get row(s)`, `Insert row`, `Update row(s)`, `Delete row(s)` e variantes): selecione `conversas` ou `chamados` no dropdown conforme o nó.
-   * Nós do Gemini (`Google Gemini Chat Model`, `Google Gemini Chat Model1`, `Google Gemini Chat Model2` e `Analyze audio`): vincule a credencial do Gemini.
-   * Nós **HTTP Request** que falam com a Evolution (envio de mensagem e download de mídia): vincule a **Header Auth**. O `HTTP Request3` (Stack Exchange) não usa credencial.
+   * Nós de **Data table** (`Buscar conversa`, `Registrar chamado`, `Salvar dados do cadastro`, `Apagar conversa` e variantes): selecione `conversas` ou `chamados` no dropdown conforme o nó.
+   * Nós do Gemini (`Gemini: extração de dados`, `Gemini: consulta de busca`, `Gemini: resumo dos resultados` e `Transcrever áudio (Gemini)`): vincule a credencial do Gemini.
+   * Nós HTTP que falam com a Evolution (`Enviar resposta (WhatsApp)`, `Avisar chamado registrado (WhatsApp)` e `Baixar áudio (Evolution)`): vincule a **Header Auth**. O `Buscar no Stack Exchange` não usa credencial.
 5. Salve e ative (**Active / Publish**).
 
 ---
@@ -105,8 +105,8 @@ O JSON do workflow referencia as tabelas pelo ID interno (`conversas`: `J0GKoUpp
 
 Detalhes e diagrama em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Resumo:
 
-1. **Normalização e filtros (`Normalizar entrada`):** padroniza payloads da Evolution e do Postman; ignora mensagens próprias, grupos, listas de transmissão e canais.
-2. **Áudio (`audio?` > `Analyze audio`):** baixa a mídia em Base64 pela Evolution e transcreve em português com o Gemini; `Code: Texto final` remove chaves e símbolos residuais.
+1. **Normalização e filtros (`Normalizar mensagem`):** padroniza payloads da Evolution e do Postman; ignora mensagens próprias, grupos, listas de transmissão e canais.
+2. **Áudio (`É áudio?` > `Transcrever áudio (Gemini)`):** baixa a mídia em Base64 pela Evolution e transcreve em português com o Gemini; `Definir texto final` remove chaves e símbolos residuais.
 3. **Coleta (`coletando_dados`):** extrai nome, e-mail e celular com o Gemini, valida por regex, mostra o resumo e aceita o comando `CORRIGIR DADOS`. A orientação ao usuário cita texto, áudio e imagem.
 4. **Descrição (`descrevendo_ocorrencia`):** exige pelo menos 10 caracteres. Para **imagem**, confirma o recebimento, avisa que ainda não a analisa e sinaliza no chamado.
 5. **Confirmação (`confirmando`):** a transcrição está correta? **SIM** abre o chamado (protocolo `CH-AAAAMMDD-XXXX`, registro em `chamados`, aviso de atendimento humano). **NÃO** volta para a descrição. Após 3 respostas inválidas, recomeça a descrição.
@@ -133,7 +133,7 @@ Detalhes e diagrama em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Resumo:
 * **Teste com WhatsApp real (opcional, 1 mensagem por vez):** `node tests/live/whatsapp-teste.js --confirmo-envio-real "texto"` simula uma mensagem do **número de teste** (`TEST_WHATSAPP_NUMBER` no `.env`) e o agente responde somente a esse número. Sem o número configurado e sem a flag, nada é enviado.
 * **Claude Code:** o `CLAUDE.md` define as regras do projeto e `docs/claude-code-settings.json` traz as permissões sugeridas (copie para `.claude/settings.json`).
 * **Via WhatsApp:** envie texto, áudio ou imagem de outro número para o WhatsApp conectado na instância `suporte`.
-* **Via Postman:** `POST http://localhost:5678/webhook/atendimento` com o corpo abaixo. Não envia nada ao WhatsApp, e o webhook responde só "Workflow was started": a resposta do agente aparece na aba **Executions** do n8n, no nó `Montar Resposta`:
+* **Via Postman:** `POST http://localhost:5678/webhook/atendimento` com o corpo abaixo. Não envia nada ao WhatsApp, e o webhook responde só "Workflow was started": a resposta do agente aparece na aba **Executions** do n8n, no nó `Montar resposta final`:
   ```json
   {
     "telefone": "5563999990001",
