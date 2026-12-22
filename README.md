@@ -1,6 +1,10 @@
 # Máquina de Estados de Atendimento (n8n + Evolution API)
 
-Workflow em **n8n** que implementa uma máquina de estados para atendimento via **WhatsApp (Evolution API v2)** e **Webhook (Postman)** com transcrição de áudio e extração de entidades via **Google Gemini**, utilizando uma **Data table** nativa como memória persistente por telefone.
+Agente de **suporte via WhatsApp** feito em **n8n** (versão 3.5.6, Docker) com **Evolution API v2** e **Google Gemini** (plano gratuito). Ele recepciona o usuário, coleta nome, e-mail e celular (por texto ou áudio), recebe o relato da ocorrência (texto, áudio ou imagem), confirma a transcrição, abre um chamado com protocolo, busca uma solução em base pública (Stack Overflow, via API do Stack Exchange) e pergunta se ficou compreendido. O estado de cada conversa fica numa **Data table** do n8n.
+
+* Arquitetura e diagrama: [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md)
+* O e-mail do desafio, item a item, e onde cada requisito é atendido: [`docs/REQUISITOS.md`](docs/REQUISITOS.md)
+* Testes automatizados dos nós de código: `node tests/run.js` (não precisa de n8n, Docker nem chaves)
 
 ## Pré-requisitos
 
@@ -47,74 +51,86 @@ Workflow em **n8n** que implementa uma máquina de estados para atendimento via 
 
 ---
 
-## 3. Criar a Data Table (Obrigatório antes de importar)
+## 3. Criar as Data Tables (obrigatório antes de importar)
 
-O arquivo JSON do workflow referencia internamente a Data table **`conversas`** pelo ID **`J0GKoUppbfg3aNYU`**. Como cada instância do n8n gera um ID próprio ao criar uma tabela, **você precisa criar a tabela `conversas` antes de importar o workflow**:
+O JSON do workflow referencia as tabelas pelo ID interno (`conversas`: `J0GKoUppbfg3aNYU`; `chamados`: `KIlKlgpXkXLFDMY9`). Como cada n8n gera IDs próprios, **crie as duas tabelas antes de importar** e, depois, selecione-as no dropdown dos nós de Data table:
 
-1. Na tela inicial (**Overview**) do n8n, abra a aba **Data tables**.
-2. Clique em **Create Data table** > **From scratch**.
-3. Nomeie a tabela exatamente como **`conversas`**.
-4. Adicione as colunas abaixo respeitando os nomes e tipos:
+1. Na tela inicial (**Overview**) do n8n, abra a aba **Data tables** > **Create Data table** > **From scratch**.
+2. Crie as tabelas abaixo com **exatamente** estes nomes de tabela e colunas.
 
-#### Tabela `conversas` (Adicionar coluna)
+#### Tabela `conversas` (estado de cada conversa, uma linha por telefone)
 
 | Coluna | Tipo | Descrição |
 | :--- | :--- | :--- |
-| `protocolo` | `String` | Protocolo do chamado aberto vinculado à conversa atual. |
+| `telefone` | `String` | Chave da conversa (somente dígitos). |
+| `etapa` | `String` | `coletando_dados`, `descrevendo_ocorrencia`, `confirmando`, `avaliando_resposta` ou `finalizado`. |
+| `nome` | `String` | Nome informado. |
+| `email` | `String` | E-mail informado. |
+| `celular` | `String` | Celular informado (10 a 13 dígitos). |
+| `descricao` | `String` | Descrição da ocorrência (aguardando ou já confirmada). |
+| `tentativas` | `Number` | Respostas inválidas na confirmação, ou novas buscas feitas na avaliação. |
+| `protocolo` | `String` | Protocolo do chamado aberto nesta conversa. |
+| `atualizado_em` | `Date` | Última atualização. |
 
-#### Tabela `chamados` (Criar nova)
+#### Tabela `chamados` (um registro por chamado aberto)
 
 | Coluna | Tipo | Descrição |
 | :--- | :--- | :--- |
-| `protocolo` | `String` | Identificador único do chamado (ex: `CH-20261222-A9F2`). |
+| `protocolo` | `String` | Identificador único (ex.: `CH-20261222-A9F2`). |
 | `telefone` | `String` | Telefone do solicitante. |
 | `nome` | `String` | Nome do solicitante. |
 | `email` | `String` | E-mail do solicitante. |
 | `celular` | `String` | Celular de contato. |
 | `descricao` | `String` | Descrição confirmada da ocorrência. |
-| `origem_midia` | `String` | Indica se o relato foi enviado por `texto` ou `audio`. |
-| `status` | `String` | Status atual do chamado (`aberto`). |
-| `criado_em` | `Date` | Data e hora de abertura do chamado. |
-
-
----
-
-## 4. Configurar Credenciais e Importar o Workflow
-
-1. **Credencial do Gemini:** No menu **Credentials** do n8n, crie uma credencial do tipo **Google Gemini(PaLM) Api** e informe sua API Key.
-2. **Credencial da Evolution API:** Crie uma credencial do tipo **Header Auth** (nome sugerido: `Header Auth account`):
-   * **Name:** `apikey`
-   * **Value:** O mesmo valor definido em `AUTHENTICATION_API_KEY` no seu `.env`.
-3. **Importar JSON:** Na aba **Workflows**, crie um novo workflow, clique no menu superior direito (**`...`**) > **Import from File...** e selecione o arquivo desejado dentro de `workflows/`.
-4. **Vincular tabela e credenciais:**
-   * Abra os nós de **Data table** e selecione a tabela **`conversas`** recém-criada no dropdown (substituindo a referência ao ID `J0GKoUppbfg3aNYU`).
-   * Abra o sub-nó **Google Gemini Chat Model** e o nó **Google Gemini (Analyze Audio)** e vincule a credencial do Gemini.
-   * Abra os nós **HTTP Request** (envio de mensagem e download de mídia) e vincule a credencial **Header Auth**.
-5. Salve o workflow e ative-o (**Active / Publish**).
+| `origem_midia` | `String` | `texto`, `audio` ou `imagem`, conforme a mensagem de confirmação. |
+| `status` | `String` | Status do chamado (`aberto`). |
+| `criado_em` | `Date` | Data e hora de abertura. |
 
 ---
 
-## 5. Fluxo de Etapas Implementado
+## 4. Configurar credenciais e importar o workflow
 
-1. **Normalização e Filtros (`Normalizar entrada`):** Padroniza payloads do WhatsApp (Evolution API) e Postman para o formato `{ origem, telefone, jid_resposta, tipo, texto, media }`, ignorando mensagens próprias (`fromMe`), grupos (`@g.us`), listas de transmissão (`@broadcast`) e canais (`@newsletter`).
-2. **Transcrição de Áudio (`audio?` -> `Analyze Audio`):** Quando `tipo === 'audio'`, busca o Base64 da mídia via `POST /chat/getBase64FromMediaMessage/suporte`, converte para `audio.ogg` e transcreve em português com o **Google Gemini**, entregando o texto unificado no nó `Code: Texto final` antes da máquina de estados.
-3. **Coleta de Dados (`coletando_dados`):** Extrai `nome`, `email` e `celular` via Gemini (por texto ou voz, inclusive na 1ª mensagem), formata o nome em *Title Case*, valida formatos sem sobrescrever dados já salvos e exibe um resumo dos dados registrados ao concluir.
-4. **Descrição da Ocorrência (`descrevendo_ocorrencia`):** Valida se o relato possui detalhes suficientes (mínimo de 10 caracteres), grava em `descricao` e solicita confirmação ao usuário.
-5. **Confirmação (`confirmando`):** Reconhece respostas normalizadas de **SIM** (avança para `buscando_solucao`) ou **NÃO** (limpa `descricao` e retorna para `descrevendo_ocorrencia`), controlando tentativas inválidas para evitar loops.
-
----
-
-## 6. Limitações e Boas Práticas
-
-* **Privacidade em Testes (Plano Gratuito):** Os áudios e textos enviados passam pela API gratuita do Google Gemini. Utilize apenas dados fictícios e chamados simulados durante testes e demonstrações.
-* **Nomes e E-mails por Voz:** Embora o prompt trate soletração e pontuação ditada, nomes próprios incomuns ou e-mails complexos enviados por áudio podem sofrer variações fonéticas.
+1. **Credencial do Gemini:** em **Credentials**, crie uma credencial **Google Gemini(PaLM) Api** com sua chave do Google AI Studio.
+2. **Credencial da Evolution API:** crie uma credencial **Header Auth** (`Header Auth account`) com **Name:** `apikey` e **Value:** o mesmo valor de `AUTHENTICATION_API_KEY` do seu `.env`.
+3. **Importar:** em **Workflows**, menu **`...`** > **Import from File...** > `workflows/suporte-whatsapp-estados.json`.
+4. **Vincular tabelas e credenciais:**
+   * Nós de **Data table** (`Get row(s)`, `Insert row`, `Update row(s)`, `Delete row(s)` e variantes): selecione `conversas` ou `chamados` no dropdown conforme o nó.
+   * Nós do Gemini (`Google Gemini Chat Model`, `Google Gemini Chat Model1`, `Google Gemini Chat Model2` e `Analyze audio`): vincule a credencial do Gemini.
+   * Nós **HTTP Request** que falam com a Evolution (envio de mensagem e download de mídia): vincule a **Header Auth**. O `HTTP Request3` (Stack Exchange) não usa credencial.
+5. Salve e ative (**Active / Publish**).
 
 ---
 
-## 7. Como Testar
+## 5. Fluxo implementado
 
-* **Via WhatsApp:** Envie mensagens de texto ou áudios de outro número para o WhatsApp conectado na instância `suporte`.
-* **Via Postman:** Envie requisições `POST` para `http://localhost:5678/webhook/atendimento`:
+Detalhes e diagrama em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Resumo:
+
+1. **Normalização e filtros (`Normalizar entrada`):** padroniza payloads da Evolution e do Postman; ignora mensagens próprias, grupos, listas de transmissão e canais.
+2. **Áudio (`audio?` > `Analyze audio`):** baixa a mídia em Base64 pela Evolution e transcreve em português com o Gemini; `Code: Texto final` remove chaves e símbolos residuais.
+3. **Coleta (`coletando_dados`):** extrai nome, e-mail e celular com o Gemini, valida por regex, mostra o resumo e aceita o comando `CORRIGIR DADOS`. A orientação ao usuário cita texto, áudio e imagem.
+4. **Descrição (`descrevendo_ocorrencia`):** exige pelo menos 10 caracteres. Para **imagem**, confirma o recebimento, avisa que ainda não a analisa e sinaliza no chamado.
+5. **Confirmação (`confirmando`):** a transcrição está correta? **SIM** abre o chamado (protocolo `CH-AAAAMMDD-XXXX`, registro em `chamados`, aviso de atendimento humano). **NÃO** volta para a descrição. Após 3 respostas inválidas, recomeça a descrição.
+6. **Busca e avaliação (`avaliando_resposta`):** o Gemini converte o problema em palavras-chave em inglês, consulta o Stack Overflow (Stack Exchange API) e resume em português com até 3 links reais. Pergunta "Ficou compreendido?". **SIM** finaliza com o protocolo. **NÃO** faz nova busca com termos diferentes (até 2 vezes) e depois encaminha a um atendente humano.
+7. **Finalizado:** novas mensagens recebem o protocolo e a orientação de enviar `reiniciar`. O comando `reiniciar` apaga a conversa (os chamados permanecem).
+
+---
+
+## 6. Limitações e boas práticas
+
+* **Privacidade em testes (plano gratuito):** textos e áudios passam pela API gratuita do Gemini. Use somente dados fictícios.
+* **Imagens:** o agente reconhece e sinaliza a imagem recebida, mas **não analisa seu conteúdo** (melhoria futura: análise multimodal).
+* **Nomes e e-mails por voz:** nomes incomuns e e-mails complexos podem sofrer variações fonéticas. Existe correção por texto.
+* **Base de busca:** apenas Stack Overflow (adequado a problemas técnicos de TI). Sem chave, a API do Stack Exchange tem limite diário por IP; em caso de falha ou ausência de resultado, o agente avisa e segue o fluxo.
+* **Conexão não oficial:** a Evolution com Baileys usa o WhatsApp Web e não é suportada oficialmente; há risco de bloqueio do número. Use um número secundário e poucas mensagens. Em produção, prefira a API oficial (WhatsApp Cloud API).
+* **Segurança:** a porta 5678 do n8n fica exposta na rede local e todo o `.env` é repassado ao container do n8n. Em produção, restrinja a `127.0.0.1` e passe só as variáveis necessárias. Troque a senha de exemplo do Postgres.
+
+---
+
+## 7. Como testar
+
+* **Testes automatizados (sem infraestrutura):** `node tests/run.js` executa a lógica dos nós de código com entradas simuladas.
+* **Via WhatsApp:** envie texto, áudio ou imagem de outro número para o WhatsApp conectado na instância `suporte`.
+* **Via Postman:** `POST http://localhost:5678/webhook/atendimento` com o corpo abaixo (não envia nada ao WhatsApp):
   ```json
   {
     "telefone": "5563999990001",
@@ -122,8 +138,13 @@ O arquivo JSON do workflow referencia internamente a Data table **`conversas`** 
   }
   ```
 
-### Roteiro de Validação
-1. **Cadastro (Texto ou Voz):** Envie dados parciais ou completos → completa `nome`, `email` e `celular`, exibe o resumo cadastrado e avança para `descrevendo_ocorrencia`.
-2. **Descrição curta:** Envie `"ajuda"` (ou áudio vazio) → solicita mais detalhes e mantém na mesma etapa.
-3. **Descrição válida (Texto ou Voz):** Envie o relato do problema → grava `descricao`, muda para `confirmando` e repete o texto/transcrição pedindo `SIM` ou `NÃO`.
-4. **Confirmação:** Envie `"talvez"` (incrementa `tentativas`), `"não"` (volta para `descrevendo_ocorrencia`) ou `"sim"` (avança para `buscando_solucao`).
+### Roteiro de validação
+1. **Cadastro (texto ou voz):** dados parciais ou completos > completa `nome`, `email` e `celular`, mostra o resumo e passa a `descrevendo_ocorrencia`.
+2. **Descrição curta:** `"ajuda"` > pede mais detalhes.
+3. **Descrição válida:** grava `descricao`, vai a `confirmando` e repete o texto ou a transcrição.
+4. **Confirmação NÃO:** volta a `descrevendo_ocorrencia`.
+5. **Confirmação SIM:** gera protocolo, grava em `chamados`, avisa do atendente humano e traz a solução da busca com "Ficou compreendido?".
+6. **Avaliação NÃO (até 2 vezes):** nova busca com termos diferentes; na terceira, encaminha a atendente humano.
+7. **Avaliação SIM:** finaliza com o protocolo.
+8. **Imagem:** o agente confirma o recebimento e pede o relato em texto ou áudio.
+9. **Depois de finalizado:** responde com o protocolo. `reiniciar` apaga a conversa.

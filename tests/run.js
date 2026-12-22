@@ -1,0 +1,73 @@
+const { run, t, eq, resultados } = require('./harness');
+
+const ev=(o)=>({input:{body:o}});
+const evo=(over={})=>({data:{key:{remoteJid:'556399990001@s.whatsapp.net',fromMe:false,id:'ABC',...(over.key||{})},messageType:over.messageType||'conversation',message:over.message||{conversation:'oi'}}});
+// Normalizar entrada
+t('Postman: telefone e mensagem',()=>{const r=run('Normalizar entrada',ev({telefone:'+55 (63) 99999-0001',mensagem:' Oi '}));return eq(r.telefone,'5563999990001')&&eq(r.texto,'Oi')&&eq(r.origem,'postman')});
+t('Postman sem telefone é ignorado',()=>eq(run('Normalizar entrada',ev({mensagem:'x'})).ignorar,true));
+t('Evolution texto',()=>{const r=run('Normalizar entrada',ev(evo()));return eq(r.tipo,'texto')&&eq(r.origem,'evolution')&&eq(r.telefone,'556399990001')});
+t('Evolution fromMe ignorado',()=>eq(run('Normalizar entrada',ev(evo({key:{fromMe:true}}))).ignorar,true));
+t('Evolution grupo ignorado',()=>eq(run('Normalizar entrada',ev(evo({key:{remoteJid:'1203@g.us'}}))).ignorar,true));
+t('Evolution status@broadcast ignorado',()=>eq(run('Normalizar entrada',ev(evo({key:{remoteJid:'status@broadcast'}}))).ignorar,true));
+t('Evolution @lid usa remoteJidAlt',()=>{const r=run('Normalizar entrada',ev(evo({key:{remoteJid:'999@lid',remoteJidAlt:'556399990001@s.whatsapp.net'}})));return eq(r.telefone,'556399990001')});
+t('Evolution áudio',()=>{const r=run('Normalizar entrada',ev(evo({messageType:'audioMessage',message:{audioMessage:{mimetype:'audio/ogg'}}})));return eq(r.tipo,'audio')&&eq(r.media.messageId,'ABC')});
+t('Evolution imagem detectada (com legenda)',()=>{const r=run('Normalizar entrada',ev(evo({messageType:'imageMessage',message:{imageMessage:{caption:'tela azul',mimetype:'image/jpeg'}}})));return eq(r.tipo,'imagem')&&eq(r.texto,'tela azul')});
+// Texto final
+t('Texto final remove chaves da transcrição',()=>{const r=run('Code: Texto final',{nodes:{'Normalizar entrada':[{tipo:'audio',telefone:'1',origem:'evolution',jid_resposta:'x'}]},input:{content:{parts:[{text:'meu pc { dois pontos } não liga'}]}}});return eq(r.texto,'meu pc dois pontos não liga')});
+t('Texto final junta várias partes',()=>{const r=run('Code: Texto final',{nodes:{'Normalizar entrada':[{tipo:'audio',telefone:'1'}]},input:{content:{parts:[{text:'a '},{text:'b'}]}}});return eq(r.texto,'a b')});
+t('Texto final texto passa direto',()=>eq(run('Code: Texto final',{nodes:{'Normalizar entrada':[{tipo:'texto',texto:'olá',telefone:'1'}]},input:{}}).texto,'olá'));
+// Etapa Descrição
+const reg=(o={})=>({telefone:'1',nome:'Ana',email:'a@b.com',celular:'63999999999',descricao:'',tentativas:0,...o});
+const desc=(texto,tipo='texto',r={})=>run('Code: Etapa Descrição',{nodes:{'Verifica etapa':[reg(r)],'Code: Texto final':[{texto,tipo}]}});
+t('Descrição curta é rejeitada',()=>eq(desc('ajuda').etapa,'descrevendo_ocorrencia'));
+t('Descrição válida vai a confirmando',()=>{const r=desc('meu computador não liga desde ontem');return eq(r.etapa,'confirmando')&&eq(r.descricao,'meu computador não liga desde ontem')});
+t('Palavra "errado" dentro da descrição não dispara correção',()=>eq(desc('o sistema mostra um valor errado na tela').etapa,'confirmando'));
+t('"corrigir dados" volta à coleta',()=>eq(desc('Corrigir dados').etapa,'coletando_dados'));
+t('Descrição por áudio usa prefixo de transcrição',()=>eq(desc('a impressora não imprime nada','audio').resposta.startsWith('Transcrição'),true));
+// Etapa Confirmar
+const conf=(texto,r={})=>run('Code: Etapa Confirmar',{nodes:{'Verifica etapa':[reg({descricao:'pc não liga',...r})],'Code: Texto final':[{texto,tipo:'texto'}]}});
+t('SIM abre chamado com protocolo CH-AAAAMMDD-XXXX',()=>{const r=conf('Sim!');return eq(r.acao,'abrir_chamado')&&eq(/^CH-\d{8}-[A-Z0-9]{4}$/.test(r.protocolo),true)&&eq(r.etapa,'avaliando_resposta')});
+t('SIM aceita variações (ok, isso mesmo)',()=>eq(conf('isso mesmo').acao,'abrir_chamado')&&eq(conf('OK').acao,'abrir_chamado'));
+t('NÃO volta a descrever',()=>{const r=conf('não');return eq(r.etapa,'descrevendo_ocorrencia')&&eq(r.descricao,'')});
+t('Resposta ambígua incrementa tentativas',()=>{const r=conf('talvez');return eq(r.tentativas,1)&&eq(r.etapa,'confirmando')});
+t('3ª resposta inválida reinicia descrição',()=>eq(conf('talvez',{tentativas:2}).etapa,'descrevendo_ocorrencia'));
+t('Protocolo registra origem áudio',()=>{const r=run('Code: Etapa Confirmar',{nodes:{'Verifica etapa':[reg({descricao:'x'})],'Code: Texto final':[{texto:'sim',tipo:'audio'}]}});return eq(r.origem_midia,'audio')});
+// Etapa Avaliar
+const av=(texto,r={})=>run('Code: Etapa Avaliar',{nodes:{'Verifica etapa':[reg({protocolo:'CH-20261222-ABCD',descricao:'pc não liga',tentativas:0,...r})],'Code: Texto final':[{texto}]}});
+t('Avaliar SIM finaliza com protocolo',()=>{const r=av('sim');return eq(r.acao,'finalizar')&&eq(r.resposta.includes('CH-20261222-ABCD'),true)&&eq(r.etapa,'finalizado')});
+t('Avaliar NÃO #1 faz nova busca (tentativaBusca=1)',()=>{const r=av('não');return eq(r.acao,'nova_busca')&&eq(r.tentativaBusca,1)});
+t('Avaliar NÃO #2 faz nova busca (tentativaBusca=2)',()=>{const r=av('não',{tentativas:1});return eq(r.acao,'nova_busca')&&eq(r.tentativaBusca,2)});
+t('Avaliar NÃO #3 encaminha ao humano e finaliza',()=>{const r=av('não',{tentativas:2});return eq(r.acao,'humano')&&eq(r.etapa,'finalizado')});
+t('Avaliar resposta fora de sim/não repete a pergunta sem gastar tentativa',()=>{const r=av('o que?',{tentativas:1});return eq(r.acao,'repetir_pergunta')&&eq(r.tentativas,1)});
+t('Avaliar "não entendi" conta como NÃO',()=>eq(av('não entendi').acao,'nova_busca'));
+// Filtrar / Resultado
+t('Filtrar resultados limita a 3',()=>{const items=[1,2,3,4,5].map(i=>({title:'t'+i,link:'l'+i,is_answered:true,tags:['a']}));const r=run('Code: Filtrar Resultados',{input:{items}});return eq(r.resultados.length,3)&&eq(r.encontrou,true)});
+t('Filtrar sem items => encontrou=false (API falhou)',()=>eq(run('Code: Filtrar Resultados',{input:{}}).encontrou,false));
+t('Resultado Busca: fallback com pergunta quando vazio',()=>{const r=run('Code: Resultado Busca',{nodes:{'Code: Filtrar Resultados':[{encontrou:false}]},input:{}});return eq(r.resposta.includes('SIM')&&r.resposta.includes('NÃO'),true)});
+t('Resultado Busca: SEM_RESULTADOS cai no fallback',()=>eq(run('Code: Resultado Busca',{nodes:{'Code: Filtrar Resultados':[{encontrou:true}]},input:{text:'SEM_RESULTADOS'}}).resposta.includes('Responda SIM'),true));
+t('Resultado Busca: resumo termina com "Ficou compreendido?"',()=>eq(run('Code: Resultado Busca',{nodes:{'Code: Filtrar Resultados':[{encontrou:true}]},input:{text:'Tente reiniciar.'}}).resposta.includes('Ficou compreendido?'),true));
+// Valida e Responde
+const val=(extr,tabela,primeira=true)=>run('Code: Valida e Responde',{nodes:{'Get row(s)':primeira?[{}]:[tabela],'cadastro -> coletando_dados':[tabela||{telefone:'1'}],'Normalizar entrada':[{telefone:'1'}]},input:{text:JSON.stringify(extr)}});
+t('Coleta completa conclui cadastro',()=>{const r=val({nome:'ana silva',email:'ANA@x.com',celular:'(63) 99999-9999'},{telefone:'1'});return eq(r.completo,true)&&eq(r.nome,'Ana Silva')&&eq(r.email,'ana@x.com')});
+t('Coleta parcial pede o que falta',()=>{const r=val({nome:'Ana',email:null,celular:null},{telefone:'1'});return eq(r.completo,false)&&eq(r.mensagemResposta.includes('e-mail'),true)});
+t('E-mail inválido é descartado',()=>eq(val({nome:'Ana',email:'ana@',celular:'63999999999'},{telefone:'1'}).completo,false));
+t('Celular curto é descartado',()=>eq(val({nome:'Ana',email:'a@b.co',celular:'123'},{telefone:'1'}).completo,false));
+t('JSON inválido do LLM não quebra',()=>eq(run('Code: Valida e Responde',{nodes:{'Get row(s)':[{}],'cadastro -> coletando_dados':[{telefone:'1'}],'Normalizar entrada':[{telefone:'1'}]},input:{text:'lixo não json'}}).completo,false));
+t('Nome em partículas (da/de) em minúsculas',()=>eq(val({nome:'MARIA DA SILVA',email:'m@x.com',celular:'63999999999'},{telefone:'1'}).nome,'Maria da Silva'));
+// Montar Resposta
+t('Montar Resposta: finalizado orienta "reiniciar"',()=>{const r=run('Montar Resposta',{nodes:{'Verifica etapa':[{etapa:'finalizado',protocolo:'CH-1'}]}});return eq(r.resposta.includes('reiniciar'),true)});
+t('Montar Resposta: usa Code: Reiniciado quando executado',()=>eq(run('Montar Resposta',{nodes:{'Code: Reiniciado':[{resposta:'ok reinício'}]}}).resposta,'ok reinício'));
+
+// --- imagens
+
+
+t('Imagem sem legenda: reconhece e pede relato',()=>{const r=run('Code: Etapa Descrição',{nodes:{'Verifica etapa':[{telefone:'1',descricao:''}],'Code: Texto final':[{texto:'',tipo:'imagem'}]}});return eq(r.etapa,'descrevendo_ocorrencia')&&eq(r.resposta.includes('Recebi sua imagem'),true)});
+t('Imagem com legenda longa avança e sinaliza na descrição',()=>{const r=run('Code: Etapa Descrição',{nodes:{'Verifica etapa':[{telefone:'1',descricao:''}],'Code: Texto final':[{texto:'tela azul ao ligar o pc',tipo:'imagem'}]}});return eq(r.etapa,'confirmando')&&eq(r.descricao.endsWith('[imagem enviada pelo usuário]'),true)});
+t('Coleta: imagem recebida é reconhecida',()=>{const r=run('Code: Valida e Responde',{nodes:{'Get row(s)':[{}],'cadastro -> coletando_dados':[{telefone:'1'}],'Normalizar entrada':[{telefone:'1'}],'Code: Texto final':[{tipo:'imagem'}]},input:{text:'{"nome":null,"email":null,"celular":null}'}});return eq(r.mensagemResposta.includes('Recebi sua imagem'),true)});
+t('Coleta completa orienta texto, áudio ou imagem',()=>{const r=run('Code: Valida e Responde',{nodes:{'Get row(s)':[{}],'cadastro -> coletando_dados':[{telefone:'1'}],'Normalizar entrada':[{telefone:'1'}],'Code: Texto final':[{tipo:'texto'}]},input:{text:'{"nome":"Ana","email":"a@b.co","celular":"63999999999"}'}});return eq(r.mensagemResposta.includes('áudio ou uma imagem'),true)});
+
+const ok = resultados.filter((r) => r[0] === 'PASS').length;
+const falhas = resultados.filter((r) => r[0] === 'FAIL');
+console.log(resultados.map((r) => r.join(' | ')).join('\n'));
+console.log(`\nTOTAL: ${ok} passaram, ${falhas.length} falharam`);
+process.exit(falhas.length ? 1 : 0);
