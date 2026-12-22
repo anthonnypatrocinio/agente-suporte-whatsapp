@@ -67,7 +67,7 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "atualizado_em": "={{ $now }}",
+            "atualizado_em": "={{ $now.toISO() }}",
             "etapa": "={{ $json.etapa }}",
             "descricao": "={{ $json.descricao }}"
           },
@@ -189,7 +189,7 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "atualizado_em": "={{ $now }}",
+            "atualizado_em": "={{ $now.toISO() }}",
             "etapa": "={{ $json.etapa }}",
             "descricao": "={{ $json.descricao }}",
             "tentativas": "={{ $json.tentativas }}"
@@ -312,7 +312,7 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "atualizado_em": "={{ $now }}",
+            "atualizado_em": "={{ $now.toISO() }}",
             "etapa": "avaliando_resposta"
           },
           "matchingColumns": [],
@@ -433,7 +433,7 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "atualizado_em": "={{ $now }}",
+            "atualizado_em": "={{ $now.toISO() }}",
             "etapa": "finalizado"
           },
           "matchingColumns": [],
@@ -554,7 +554,7 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "atualizado_em": "={{ $now }}",
+            "atualizado_em": "={{ $now.toISO() }}",
             "etapa": "finalizado"
           },
           "matchingColumns": [],
@@ -816,7 +816,7 @@
         "messages": {
           "messageValues": [
             {
-              "message": "Você é um extrator de entidades. Analise a mensagem do usuário e extraia exclusivamente: nome, email e celular. Retorne APENAS um objeto JSON válido, sem markdown, sem blocos de código e sem texto adicional. Use exatamente estas chaves: {\"nome\": string ou null, \"email\": string ou null, \"celular\": string ou null}  Regras: - Se um dado não estiver presente na mensagem, preencha com null. - Não invente ou deduza dados que não foram escritos. - Para celular, mantenha apenas números com DDD se possível."
+              "message": "Você é um extrator de entidades. Analise a mensagem do usuário e extraia exclusivamente: nome, email e celular. Retorne APENAS um objeto JSON válido, sem markdown, sem blocos de código e sem texto adicional. Use exatamente estas chaves: {\"nome\": string ou null, \"email\": string ou null, \"celular\": string ou null}  Regras: - Se um dado não estiver presente na mensagem, preencha com null. - Não invente ou deduza dados que não foram escritos. - Nunca derive ou extraia o nome a partir do endereço de e-mail. - Para celular, mantenha apenas números com DDD se possível."
             }
           ]
         },
@@ -876,7 +876,7 @@
           "value": {
             "nome": "={{ $json.nome }}",
             "email": "={{ $json.email }}",
-            "atualizado_em": "={{ $now }}",
+            "atualizado_em": "={{ $now.toISO() }}",
             "celular": "={{ $json.celular }}"
           },
           "matchingColumns": [],
@@ -997,7 +997,7 @@
         "columns": {
           "mappingMode": "defineBelow",
           "value": {
-            "atualizado_em": "={{ $now }}",
+            "atualizado_em": "={{ $now.toISO() }}",
             "etapa": "descrevendo_ocorrencia"
           },
           "matchingColumns": [],
@@ -1111,7 +1111,7 @@
           "value": {
             "telefone": "={{ $('Normalizar entrada').item.json.telefone }}",
             "tentativas": 0,
-            "atualizado_em": "={{ $now }}",
+            "atualizado_em": "={{ $now.toISO() }}",
             "etapa": "coletando_dados"
           },
           "matchingColumns": [],
@@ -1286,7 +1286,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const registro = $('Verifica etapa').first().json;\nconst dadosTexto = $('Code: Texto final').first().json;\nconst texto = (dadosTexto.texto || '').trim();\nconst textoMin = texto.toLowerCase();\n\n// Atalho: se o usuário pedir para corrigir dados cadastrais antes de descrever o problema\nif (textoMin.includes('corrigir') || textoMin.includes('errado') || textoMin.includes('alterar dados')) {\n  const limparEmail = textoMin.includes('email') || textoMin.includes('e-mail');\n  const limparNome = textoMin.includes('nome');\n  const limparCelular = textoMin.includes('celular') || textoMin.includes('telefone');\n\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'coletando_dados',\n      descricao: '',\n      // Zera apenas o campo que ele pediu para corrigir (se não especificou, zera os 3)\n      nome: limparNome || (!limparEmail && !limparCelular) ? '' : registro.nome,\n      email: limparEmail || (!limparNome && !limparCelular) ? '' : registro.email,\n      celular: limparCelular || (!limparNome && !limparEmail) ? '' : registro.celular,\n      resposta: 'Sem problemas! Qual é o dado correto que você gostaria de atualizar?'\n    }\n  }];\n}\n\nconst prefixo = dadosTexto.tipo === 'audio' ? 'Transcrição do seu áudio:' : 'Entendi:';\n\nreturn [{\n  json: {\n    telefone: registro.telefone,\n    etapa: 'confirmando',\n    descricao: texto,\n    resposta: `${prefixo} \"${texto}\"\\n\\nEstá correto? Responda SIM para confirmar ou NÃO para descrever novamente.`\n  }\n}];"
+        "jsCode": "const registro = $('Verifica etapa').first().json;\nconst dadosTexto = $('Code: Texto final').first().json;\nconst texto = (dadosTexto.texto || '').trim();\n\n// Normaliza o texto para checar comandos explícitos de correção\nconst normalizado = texto\n  .toLowerCase()\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^\\w\\s]/g, '')\n  .trim();\n\nconst comandosCorrecao = ['corrigir dados', 'alterar dados', 'corrigir cadastro', 'alterar cadastro'];\n\n// 1. Atalho explícito para voltar à coleta de dados\nif (comandosCorrecao.includes(normalizado)) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'coletando_dados',\n      descricao: '',\n      resposta: 'Sem problemas! Envie o dado corrigido (nome, e-mail ou celular) para atualizarmos seu cadastro.'\n    }\n  }];\n}\n\n// 2. Valida tamanho mínimo da descrição (evita aceitar \"ajuda\" ou áudio vazio)\nif (texto.length < 10) {\n  return [{\n    json: {\n      telefone: registro.telefone,\n      etapa: 'descrevendo_ocorrencia',\n      descricao: registro.descricao || '',\n      resposta: 'Não consegui entender ou a descrição ficou muito curta. Por favor, descreva o seu problema com mais detalhes (por texto ou áudio).'\n    }\n  }];\n}\n\n// 3. Descrição válida: avança para confirmação\nconst prefixo = dadosTexto.tipo === 'audio' ? 'Transcrição do seu áudio:' : 'Entendi:';\n\nreturn [{\n  json: {\n    telefone: registro.telefone,\n    etapa: 'confirmando',\n    descricao: texto,\n    resposta: `${prefixo} \"${texto}\"\\n\\nEstá correto? Responda SIM para confirmar ou NÃO para descrever novamente.`\n  }\n}];\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1427,7 +1427,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// 1. Pega dados atuais da tabela (de 'Verifica etapa' se já existia, ou de 'Insert row' se é novo)\n/** @type {any} */\nlet registroAtual = {};\nlet primeiraMensagem = false;\n\ntry {\n  registroAtual = $('Verifica etapa').first().json;\n} catch (e) {\n  registroAtual = $('cadastro -> coletando_dados').first().json;\n  primeiraMensagem = true;\n}\n\nconst itemEntrada = $input.first().json || {};\nconst respostaBruta = itemEntrada.text || itemEntrada.output || '{}';\n\n// 2. Limpa blocos de markdown caso o modelo ignore o prompt\nconst textoLimpo = String(respostaBruta)\n  .replace(/```json/gi, '')\n  .replace(/```/g, '')\n  .trim();\n\n/** @type {any} */\nlet extraido = { nome: null, email: null, celular: null };\ntry {\n  const parsed = JSON.parse(textoLimpo);\n  if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {\n    extraido = parsed;\n  }\n} catch (e) {\n  // Mantém valores nulos se o JSON for inválido ou a IA falhar\n}\n\n// 3. Regex simples para validação e formatação do nome\nconst regexEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst emailValido = (typeof extraido.email === 'string' && regexEmail.test(extraido.email.trim()))\n  ? extraido.email.trim().toLowerCase()\n  : null;\n\nconst celularNumeros = (typeof extraido.celular === 'string' || typeof extraido.celular === 'number')\n  ? String(extraido.celular).replace(/\\D/g, '')\n  : '';\nconst celularValido = (celularNumeros.length >= 10 && celularNumeros.length <= 13)\n  ? celularNumeros\n  : null;\n\nconst nomeBruto = typeof extraido.nome === 'string' ? extraido.nome.trim() : '';\nconst nomeFormatado = nomeBruto\n  .toLowerCase()\n  .replace(/(?:^|\\s)\\S/g, (letra) => letra.toUpperCase())\n  .replace(/\\b(Da|De|Do|Das|Dos|E)\\b/g, (prep) => prep.toLowerCase());\nconst nomeValido = nomeFormatado.length >= 2 ? nomeFormatado : null;\n\n// 4. Mescla: só atualiza se a IA extraiu algo válido; caso contrário mantém o da tabela\nconst nomeFinal = nomeValido || registroAtual.nome || null;\nconst emailFinal = emailValido || registroAtual.email || null;\nconst celularFinal = celularValido || registroAtual.celular || null;\n\n// 5. Verifica o que ainda falta\nconst faltando = [];\nif (!nomeFinal) faltando.push('seu nome completo');\nif (!emailFinal) faltando.push('seu e-mail');\nif (!celularFinal) faltando.push('seu número de celular com DDD');\n\nconst completo = faltando.length === 0;\n\n// 6. Monta resposta inteligente (com saudação na 1ª mensagem e resumo ao concluir)\nconst saudacao = primeiraMensagem ? 'Olá! Seja bem-vindo ao suporte. ' : '';\nconst dicaAudio = primeiraMensagem ? ' (se preferir, você também pode enviar por áudio)' : '';\n\nconst mensagemResposta = completo\n  ? `${saudacao}Cadastro concluído! Registrei:\\n• Nome: ${nomeFinal}\\n• E-mail: ${emailFinal}\\n• Celular: ${celularFinal}\\n\\nAgora, por favor, descreva qual é a sua ocorrência ou problema (por texto ou áudio).`\n  : `${saudacao}Para continuarmos, preciso que me informe: ${faltando.join(', ')}${dicaAudio}.`;\n\nreturn [{\n  json: {\n    telefone: registroAtual.telefone || $('Normalizar entrada').first().json.telefone,\n    nome: nomeFinal,\n    email: emailFinal,\n    celular: celularFinal,\n    completo,\n    mensagemResposta\n  }\n}];"
+        "jsCode": "// 1. Pega dados atuais da tabela (de 'Verifica etapa' se já existia, ou de 'Insert row' se é novo)\n/** @type {any} */\nlet registroAtual = {};\nlet primeiraMensagem = false;\n\ntry {\n  registroAtual = $('Verifica etapa').first().json;\n} catch (e) {\n  registroAtual = $('cadastro -> coletando_dados').first().json;\n  primeiraMensagem = true;\n}\n\nconst itemEntrada = $input.first().json || {};\nconst respostaBruta = itemEntrada.text || itemEntrada.output || '{}';\n\n// 2. Limpa blocos de markdown caso o modelo ignore o prompt\nconst textoLimpo = String(respostaBruta)\n  .replace(/```json/gi, '')\n  .replace(/```/g, '')\n  .trim();\n\n/** @type {any} */\nlet extraido = { nome: null, email: null, celular: null };\ntry {\n  const parsed = JSON.parse(textoLimpo);\n  if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {\n    extraido = parsed;\n  }\n} catch (e) {\n  // Mantém valores nulos se o JSON for inválido ou a IA falhar\n}\n\n// 3. Regex simples para validação e formatação do nome\nconst regexEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst emailValido = (typeof extraido.email === 'string' && regexEmail.test(extraido.email.trim()))\n  ? extraido.email.trim().toLowerCase()\n  : null;\n\nconst celularNumeros = (typeof extraido.celular === 'string' || typeof extraido.celular === 'number')\n  ? String(extraido.celular).replace(/\\D/g, '')\n  : '';\nconst celularValido = (celularNumeros.length >= 10 && celularNumeros.length <= 13)\n  ? celularNumeros\n  : null;\n\nconst nomeBruto = typeof extraido.nome === 'string' ? extraido.nome.trim() : '';\nconst nomeFormatado = nomeBruto\n  .toLowerCase()\n  .replace(/(?:^|\\s)\\S/g, (letra) => letra.toUpperCase())\n  .replace(/\\b(Da|De|Do|Das|Dos|E)\\b/g, (prep) => prep.toLowerCase());\nconst nomeValido = nomeFormatado.length >= 2 ? nomeFormatado : null;\n\n// 4. Mescla: só atualiza se a IA extraiu algo válido; caso contrário mantém o da tabela\nconst nomeFinal = nomeValido || registroAtual.nome || null;\nconst emailFinal = emailValido || registroAtual.email || null;\nconst celularFinal = celularValido || registroAtual.celular || null;\n\n// 5. Verifica o que ainda falta\nconst faltando = [];\nif (!nomeFinal) faltando.push('seu nome completo');\nif (!emailFinal) faltando.push('seu e-mail');\nif (!celularFinal) faltando.push('seu número de celular com DDD');\n\nconst completo = faltando.length === 0;\n\n// 6. Monta resposta inteligente (com saudação na 1ª mensagem e resumo ao concluir)\nconst saudacao = primeiraMensagem ? 'Olá! Seja bem-vindo ao suporte. ' : '';\nconst dicaAudio = primeiraMensagem ? ' (se preferir, você também pode enviar por áudio)' : '';\n\nconst mensagemResposta = completo\n  ? `${saudacao}Cadastro concluído! Registrei:\\n• Nome: ${nomeFinal}\\n• E-mail: ${emailFinal}\\n• Celular: ${celularFinal}\\n\\n(Se algum dado estiver errado, responda CORRIGIR DADOS).\\n\\nAgora, por favor, descreva qual é a sua ocorrência ou problema (por texto ou áudio).`\n  : `${saudacao}Para continuarmos, preciso que me informe: ${faltando.join(', ')}${dicaAudio}.`;\n\nreturn [{\n  json: {\n    telefone: registroAtual.telefone || $('Normalizar entrada').first().json.telefone,\n    nome: nomeFinal,\n    email: emailFinal,\n    celular: celularFinal,\n    completo,\n    mensagemResposta\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1519,7 +1519,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const entrada = $('Normalizar entrada').first().json;\nlet texto = entrada.texto || '';\n\nif (entrada.tipo === 'audio') {\n  const resGemini = $input.first().json || {};\n  // O nó nativo do Gemini costuma devolver o texto em content.parts[0].text ou text\n  const transcricao =\n    resGemini?.content?.parts?.[0]?.text ||\n    resGemini?.text ||\n    resGemini?.output ||\n    '';\n  texto = String(transcricao).trim();\n  // Limpa chaves residuais caso o Gemini envolva pontuação ditada como { \"teste\" }\n  texto = texto.replace(/\\{\\s*([^}]+?)\\s*\\}/g, '$1').trim();\n\n}\n\nreturn [{\n  json: {\n    telefone: entrada.telefone,\n    origem: entrada.origem,\n    jid_resposta: entrada.jid_resposta,\n    tipo: entrada.tipo,\n    texto\n  }\n}];"
+        "jsCode": "const entrada = $('Normalizar entrada').first().json;\nlet texto = entrada.texto || '';\n\nif (entrada.tipo === 'audio') {\n  const resGemini = $input.first().json || {};\n  const parts = resGemini?.content?.parts;\n\n  let transcricao = '';\n  if (Array.isArray(parts)) {\n    // Junta todas as partes de texto retornadas pelo Gemini (parts[0], parts[1], etc.)\n    transcricao = parts\n      .map((parte) => parte?.text || '')\n      .join('');\n  } else {\n    transcricao = resGemini?.text || resGemini?.output || '';\n  }\n\n  texto = String(transcricao).trim();\n  // Limpa chaves residuais caso o Gemini envolva pontuação ditada como { \"teste\" }\n  texto = texto.replace(/\\{\\s*([^}]+?)\\s*\\}/g, '$1').trim();\n}\n\nreturn [{\n  json: {\n    telefone: entrada.telefone,\n    origem: entrada.origem,\n    jid_resposta: entrada.jid_resposta,\n    tipo: entrada.tipo,\n    texto\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1926,7 +1926,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "362be1c8-764b-477c-9783-caf254314e6b",
+  "versionId": "79db42f1-acf2-442f-b86d-140bceefc8c9",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "bf7c506b82fc00b913b1a1ed84b6a4ee907e1beec5ef639cf9f7adb630ffc9cc"
