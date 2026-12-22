@@ -12,7 +12,7 @@
 | 3b | **SIM**: abre o chamado | Atendido | `Abriu chamado?` > `Insert row` (tabela `chamados`, protocolo `CH-AAAAMMDD-XXXX`) |
 | 3c | Orientações iniciais para aguardar atendimento humanizado | Atendido | Mensagem "Chamado registrado com sucesso" (`HTTP Request2`) |
 | 3d | Conclui a triagem | Atendido | Etapa `avaliando_resposta` |
-| 4a | Busca solução em **bases públicas** conforme a dúvida | Atendido, para TI | `Basic LLM Chain1` > `HTTP Request3` (Stack Exchange) > `Basic LLM Chain2` |
+| 4a | Busca solução em **bases públicas** conforme a dúvida | Atendido, para TI | `Basic LLM Chain1` > `HTTP Request3` (Stack Exchange: Stack Overflow ou Super User) > `Basic LLM Chain2` |
 | 4b | "Ficou compreendido?" **NÃO**: nova busca | Atendido | `Code: Etapa Avaliar` > `Nova busca?` (até 2 vezes, com consulta diferente) e depois atendente humano |
 | 4c | **SIM**: finaliza | Atendido | `Code: Etapa Avaliar` > etapa `finalizado`, com protocolo |
 | 5 | Entregar **código (Git) e documentação** | Atendido | Este repositório: `README.md`, `docs/`, `workflows/`, `tests/` |

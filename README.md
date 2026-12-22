@@ -110,7 +110,7 @@ Detalhes e diagrama em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Resumo:
 3. **Coleta (`coletando_dados`):** extrai nome, e-mail e celular com o Gemini, valida por regex, mostra o resumo e aceita o comando `CORRIGIR DADOS`. A orientação ao usuário cita texto, áudio e imagem.
 4. **Descrição (`descrevendo_ocorrencia`):** exige pelo menos 10 caracteres. Para **imagem**, confirma o recebimento, avisa que ainda não a analisa e sinaliza no chamado.
 5. **Confirmação (`confirmando`):** a transcrição está correta? **SIM** abre o chamado (protocolo `CH-AAAAMMDD-XXXX`, registro em `chamados`, aviso de atendimento humano). **NÃO** volta para a descrição. Após 3 respostas inválidas, recomeça a descrição.
-6. **Busca e avaliação (`avaliando_resposta`):** o Gemini converte o problema em palavras-chave em inglês, consulta o Stack Overflow (Stack Exchange API) e resume em português com até 3 links reais. Pergunta "Ficou compreendido?". **SIM** finaliza com o protocolo. **NÃO** faz nova busca com termos diferentes (até 2 vezes) e depois encaminha a um atendente humano.
+6. **Busca e avaliação (`avaliando_resposta`):** o Gemini converte o problema em palavras-chave em inglês e escolhe a base conforme a dúvida (Stack Overflow para programação, Super User para o resto: impressora, Windows, Office, rede), consulta a Stack Exchange API e resume em português com até 3 links reais. Pergunta "Ficou compreendido?". **SIM** finaliza com o protocolo. **NÃO** faz nova busca com termos diferentes (até 2 vezes) e depois encaminha a um atendente humano.
 7. **Finalizado:** novas mensagens recebem o protocolo e a orientação de enviar `reiniciar`. O comando `reiniciar` apaga a conversa (os chamados permanecem).
 
 ---
@@ -120,7 +120,7 @@ Detalhes e diagrama em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Resumo:
 * **Privacidade em testes (plano gratuito):** textos e áudios passam pela API gratuita do Gemini. Use somente dados fictícios.
 * **Imagens:** o agente reconhece e sinaliza a imagem recebida, mas **não analisa seu conteúdo** (melhoria futura: análise multimodal).
 * **Nomes e e-mails por voz:** nomes incomuns e e-mails complexos podem sofrer variações fonéticas. Existe correção por texto.
-* **Base de busca:** apenas Stack Overflow (adequado a problemas técnicos de TI). Sem chave, a API do Stack Exchange tem limite diário por IP; em caso de falha ou ausência de resultado, o agente avisa e segue o fluxo.
+* **Base de busca:** Stack Overflow (código e desenvolvimento) ou Super User (usuário e equipamentos), escolhida pelo modelo; se ele não indicar a base, usa Stack Overflow. Sem chave, a API do Stack Exchange tem limite diário por IP; em caso de falha ou ausência de resultado, o agente avisa e segue o fluxo.
 * **Conexão não oficial:** a Evolution com Baileys usa o WhatsApp Web e não é suportada oficialmente; há risco de bloqueio do número. Use um número secundário e poucas mensagens. Em produção, prefira a API oficial (WhatsApp Cloud API).
 * **Segurança:** a porta 5678 do n8n fica exposta na rede local e todo o `.env` é repassado ao container do n8n. Em produção, restrinja a `127.0.0.1` e passe só as variáveis necessárias. Troque a senha de exemplo do Postgres.
 

@@ -66,6 +66,21 @@ t('Imagem com legenda longa avança e sinaliza na descrição',()=>{const r=run(
 t('Coleta: imagem recebida é reconhecida',()=>{const r=run('Code: Valida e Responde',{nodes:{'Get row(s)':[{}],'cadastro -> coletando_dados':[{telefone:'1'}],'Normalizar entrada':[{telefone:'1'}],'Code: Texto final':[{tipo:'imagem'}]},input:{text:'{"nome":null,"email":null,"celular":null}'}});return eq(r.mensagemResposta.includes('Recebi sua imagem'),true)});
 t('Coleta completa orienta texto, áudio ou imagem',()=>{const r=run('Code: Valida e Responde',{nodes:{'Get row(s)':[{}],'cadastro -> coletando_dados':[{telefone:'1'}],'Normalizar entrada':[{telefone:'1'}],'Code: Texto final':[{tipo:'texto'}]},input:{text:'{"nome":"Ana","email":"a@b.co","celular":"63999999999"}'}});return eq(r.mensagemResposta.includes('áudio ou uma imagem'),true)});
 
+// --- busca: escolha da base (expressões do nó HTTP Request3)
+const wf = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'workflows', 'suporte-whatsapp-estados.json'), 'utf8'));
+const paramsBusca = wf.nodes.find((n) => n.name === 'HTTP Request3').parameters.queryParameters.parameters;
+const avaliar = (nome, json) => {
+  const expr = paramsBusca.find((q) => q.name === nome).value.replace(/^=\{\{/, '').replace(/\}\}\s*$/, '');
+  const $ = () => ({ isExecuted: false, first: () => ({ json: { descricao: 'fallback' } }) });
+  return new Function('$json', '$', `return (${expr});`)(json, $);
+};
+t('Busca: "superuser | ..." usa o site superuser', () => eq(avaliar('site', { text: 'superuser | printer not printing windows' }), 'superuser'));
+t('Busca: "stackoverflow | ..." usa o site stackoverflow', () => eq(avaliar('site', { text: 'stackoverflow | python modulenotfounderror pip' }), 'stackoverflow'));
+t('Busca: sem prefixo cai em stackoverflow', () => eq(avaliar('site', { text: 'printer not printing' }), 'stackoverflow'));
+t('Busca: prefixo é removido da consulta', () => eq(avaliar('q', { text: 'superuser | printer not printing windows' }), 'printer not printing windows'));
+t('Busca: aspas e apóstrofos saem da consulta', () => eq(avaliar('q', { text: `stackoverflow | "won't start" boot` }), 'wont start boot'));
+t('Busca: sem prefixo mantém o texto', () => eq(avaliar('q', { text: 'windows boot problem' }), 'windows boot problem'));
+
 const ok = resultados.filter((r) => r[0] === 'PASS').length;
 const falhas = resultados.filter((r) => r[0] === 'FAIL');
 console.log(resultados.map((r) => r.join(' | ')).join('\n'));

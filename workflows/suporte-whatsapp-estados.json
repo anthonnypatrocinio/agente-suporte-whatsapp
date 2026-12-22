@@ -1539,7 +1539,7 @@
         "messages": {
           "messageValues": [
             {
-              "message": "=Você é um especialista em suporte de TI. Converta o problema relatado pelo usuário em uma consulta de busca curta em inglês (3 a 6 palavras-chave técnicas) para pesquisar no Stack Overflow / Super User. Retorne APENAS as palavras-chave em inglês, sem aspas, sem pontuação e sem explicações. Exemplo: \"mysql access denied root docker\" ou \"windows blue screen memory error\".\n\nProblema: {{ ($('Code: Etapa Avaliar').isExecuted ? $('Code: Etapa Avaliar').first().json.descricao : $('Code: Etapa Confirmar').first().json.descricao) || 'erro sistema ti' }} (Tentativa de busca número {{ $('Code: Etapa Avaliar').isExecuted ? $('Code: Etapa Avaliar').first().json.tentativaBusca : 0 }}).\n\nRegra por tentativa (use o número informado acima; as consultas de cada tentativa DEVEM ser diferentes entre si):\n- Tentativa 0: palavras-chave mais diretas do problema, sem apóstrofos nem pontuação.\n- Tentativa 1: AMPLIE a busca. Remova detalhes específicos e use apenas o produto/sistema e o sintoma geral, em 2 a 4 palavras (exemplo: windows boot problem).\n- Tentativa 2: MUDE O ÂNGULO. Use sinônimos e termos relacionados, como a causa provável, a mensagem de erro típica ou a ferramenta de reparo (exemplo: windows startup repair bootrec), sem repetir as combinações das tentativas 0 e 1.\n"
+              "message": "=Você é um especialista em suporte de TI. Converta o problema relatado pelo usuário em uma consulta de busca curta em inglês (3 a 6 palavras-chave técnicas) para pesquisar no Stack Overflow / Super User. Escolha também a base pública: \"stackoverflow\" para programação, código, bancos de dados, APIs e ferramentas de desenvolvimento; \"superuser\" para todo o resto (impressora e outros equipamentos, Windows, Office, rede, celular, e-mail e aplicativos em geral). Responda APENAS no formato: base | palavras-chave (palavras-chave em inglês, sem aspas, sem apóstrofos, sem pontuação e sem explicações). Exemplos: \"stackoverflow | python modulenotfounderror pip\" ou \"superuser | printer not printing windows\".\n\nProblema: {{ ($('Code: Etapa Avaliar').isExecuted ? $('Code: Etapa Avaliar').first().json.descricao : $('Code: Etapa Confirmar').first().json.descricao) || 'erro sistema ti' }} (Tentativa de busca número {{ $('Code: Etapa Avaliar').isExecuted ? $('Code: Etapa Avaliar').first().json.tentativaBusca : 0 }}).\n\nRegra por tentativa (use o número informado acima; as consultas de cada tentativa DEVEM ser diferentes entre si):\n- Tentativa 0: palavras-chave mais diretas do problema, sem apóstrofos nem pontuação.\n- Tentativa 1: AMPLIE a busca. Remova detalhes específicos e use apenas o produto/sistema e o sintoma geral, em 2 a 4 palavras (exemplo: windows boot problem).\n- Tentativa 2: MUDE O ÂNGULO. Use sinônimos e termos relacionados, como a causa provável, a mensagem de erro típica ou a ferramenta de reparo (exemplo: windows startup repair bootrec), sem repetir as combinações das tentativas 0 e 1.\n"
             }
           ]
         },
@@ -1591,11 +1591,11 @@
             },
             {
               "name": "site",
-              "value": "stackoverflow"
+              "value": "={{ /^\\s*superuser\\b/i.test(String($json.text || $json.output || '')) ? 'superuser' : 'stackoverflow' }}"
             },
             {
               "name": "q",
-              "value": "={{ ($json.text || $json.output || ($('Code: Etapa Confirmar').isExecuted ? $('Code: Etapa Confirmar').first().json.descricao : $('Code: Etapa Avaliar').first().json.descricao)).trim() }}\n"
+              "value": "={{ String($json.text || $json.output || ($('Code: Etapa Confirmar').isExecuted ? $('Code: Etapa Confirmar').first().json.descricao : $('Code: Etapa Avaliar').first().json.descricao)).replace(/^\\s*(stackoverflow|superuser)\\s*[|:\\-]\\s*/i, '').replace(/['\"]/g, '').trim() }}\n"
             }
           ]
         },
@@ -1631,7 +1631,7 @@
         "messages": {
           "messageValues": [
             {
-              "message": "Você é um assistente de suporte técnico prestativo. O usuário relatou um problema de TI e encontramos tópicos relacionados no Stack Overflow.  Regras: - Se a lista de resultados estiver completamente vazia ou totalmente fora da área de tecnologia, responda exatamente: SEM_RESULTADOS - Sempre que houver pelo menos 1 tópico relacionado ao tema (mesmo que apenas pelo título e tags), explique em português simples e objetivo as possíveis causas e passos práticos para resolver o problema do usuário, indicando os links exatos fornecidos como referência. - Cite no máximo 2 ou 3 links exatos da lista fornecida. Nunca invente URLs."
+              "message": "Você é um assistente de suporte técnico prestativo. O usuário relatou um problema de TI e encontramos tópicos relacionados no Stack Exchange (Stack Overflow ou Super User).  Regras: - Se a lista de resultados estiver completamente vazia ou totalmente fora da área de tecnologia, responda exatamente: SEM_RESULTADOS - Sempre que houver pelo menos 1 tópico relacionado ao tema (mesmo que apenas pelo título e tags), explique em português simples e objetivo as possíveis causas e passos práticos para resolver o problema do usuário, indicando os links exatos fornecidos como referência. - Cite no máximo 2 ou 3 links exatos da lista fornecida. Nunca invente URLs."
             }
           ]
         },

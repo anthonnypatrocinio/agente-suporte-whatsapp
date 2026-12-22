@@ -49,7 +49,7 @@ O comando `reiniciar`, em qualquer etapa, apaga a conversa (os chamados permanec
 | Entrada unificada (`Normalizar entrada`) para Evolution e Postman | Permite testar o fluxo sem WhatsApp. |
 | Evolution API (Baileys) no lugar da WhatsApp Cloud API | A Cloud API aceitou os envios, mas não entregou as mensagens de teste (bloqueio de segurança na conta Meta). A Evolution funciona só com um número secundário. Em produção, o caminho correto é a API oficial. |
 | O webhook responde na hora ("Workflow was started") e o envio da resposta acontece depois, pelo nó HTTP da Evolution | A Evolution recebe a confirmação imediata e não reenvia o evento enquanto os nós de LLM e a busca processam. Pelo Postman, a resposta do agente aparece nos dados da execução no n8n (não no corpo da requisição). |
-| Busca no Stack Exchange (Stack Overflow) | Base pública, gratuita, sem chave, adequada a dúvidas de TI. |
+| Busca no Stack Exchange (Stack Overflow ou Super User) | Bases públicas, gratuitas e sem chave. O modelo escolhe a base: código vai ao Stack Overflow e problemas de usuário e equipamentos ao Super User. |
 | `onError: continueRegularOutput` nos nós de LLM, busca e envio | Falha de API vira mensagem de fallback em vez de silêncio. |
 | Dados fictícios e plano gratuito do Gemini | Privacidade e custo zero nos testes. |
 
