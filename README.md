@@ -130,6 +130,7 @@ Detalhes e diagrama em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Resumo:
 
 * **Testes automatizados (sem infraestrutura):** `node tests/run.js` executa a lógica dos nós de código com entradas simuladas.
 * **Testes ao vivo automatizados (sem WhatsApp):** `node tests/live/run.js` dispara o webhook com telefones fictícios e lê a resposta do agente nas execuções do n8n pela API pública. Precisa de `N8N_API_KEY` no `.env` (n8n > Settings > n8n API) e do workflow publicado. `node tests/live/run.js --list` mostra os cenários e o custo estimado em chamadas ao Gemini.
+* **Teste com WhatsApp real (opcional, 1 mensagem por vez):** `node tests/live/whatsapp-teste.js --confirmo-envio-real "texto"` simula uma mensagem do **número de teste** (`TEST_WHATSAPP_NUMBER` no `.env`) e o agente responde somente a esse número. Sem o número configurado e sem a flag, nada é enviado.
 * **Claude Code:** o `CLAUDE.md` define as regras do projeto e `docs/claude-code-settings.json` traz as permissões sugeridas (copie para `.claude/settings.json`).
 * **Via WhatsApp:** envie texto, áudio ou imagem de outro número para o WhatsApp conectado na instância `suporte`.
 * **Via Postman:** `POST http://localhost:5678/webhook/atendimento` com o corpo abaixo. Não envia nada ao WhatsApp, e o webhook responde só "Workflow was started": a resposta do agente aparece na aba **Executions** do n8n, no nó `Montar Resposta`:
