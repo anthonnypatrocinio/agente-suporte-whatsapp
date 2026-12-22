@@ -130,7 +130,7 @@ Detalhes e diagrama em [`docs/ARQUITETURA.md`](docs/ARQUITETURA.md). Resumo:
 
 * **Testes automatizados (sem infraestrutura):** `node tests/run.js` executa a lógica dos nós de código com entradas simuladas.
 * **Via WhatsApp:** envie texto, áudio ou imagem de outro número para o WhatsApp conectado na instância `suporte`.
-* **Via Postman:** `POST http://localhost:5678/webhook/atendimento` com o corpo abaixo (não envia nada ao WhatsApp):
+* **Via Postman:** `POST http://localhost:5678/webhook/atendimento` com o corpo abaixo. Não envia nada ao WhatsApp, e o webhook responde só "Workflow was started": a resposta do agente aparece na aba **Executions** do n8n, no nó `Montar Resposta`:
   ```json
   {
     "telefone": "5563999990001",
