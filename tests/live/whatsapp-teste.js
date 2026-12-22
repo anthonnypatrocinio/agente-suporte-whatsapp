@@ -28,7 +28,7 @@ function carregarNumero() {
 
   if (!numero) { console.error('Recusado: defina TEST_WHATSAPP_NUMBER (número de teste, só dígitos) no .env. Nada foi enviado.'); process.exit(2); }
   if (!/^\d{12,13}$/.test(numero)) { console.error('Recusado: TEST_WHATSAPP_NUMBER deve ter 12 ou 13 dígitos (DDI+DDD+número). Nada foi enviado.'); process.exit(2); }
-  if (!confirmou) { console.error('Recusado: este comando envia mensagem REAL ao WhatsApp do número de teste. Repita com --confirmo-envio-real (e só depois de o Anthonny autorizar). Nada foi enviado.'); process.exit(2); }
+  if (!confirmou) { console.error('Recusado: este comando envia mensagem REAL ao WhatsApp do número de teste. Repita com --confirmo-envio-real (e só depois de o responsável pelo projeto autorizar). Nada foi enviado.'); process.exit(2); }
   if (!texto) { console.error('Recusado: informe o texto da mensagem. Nada foi enviado.'); process.exit(2); }
   if (texto.length > 500) { console.error('Recusado: mensagem longa demais (máx. 500 caracteres).'); process.exit(2); }
 

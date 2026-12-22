@@ -1,1 +1,8 @@
 .env
+
+# Material pessoal e de trabalho local (nao vai para o repositorio)
+_pessoal/
+CLAUDE.md
+.claude/
+docs/claude-code/
+docs/claude-code-settings.json
