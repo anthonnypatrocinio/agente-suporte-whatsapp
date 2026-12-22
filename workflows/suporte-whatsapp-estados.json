@@ -406,8 +406,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1488,
-        144
+        1584,
+        336
       ],
       "id": "19755bc4-5f64-44fc-b9a3-e16d0bbe9ebe",
       "name": "buscando_solucao -> avaliando_resposta"
@@ -434,7 +434,10 @@
           "mappingMode": "defineBelow",
           "value": {
             "atualizado_em": "={{ $now.toISO() }}",
-            "etapa": "finalizado"
+            "etapa": "coletando_dados",
+            "tentativas": 0,
+            "descricao": "={{\"\"}}",
+            "protocolo": "={{ \"\" }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -496,7 +499,7 @@
               "display": true,
               "type": "string",
               "readOnly": false,
-              "removed": true
+              "removed": false
             },
             {
               "id": "tentativas",
@@ -506,7 +509,7 @@
               "display": true,
               "type": "number",
               "readOnly": false,
-              "removed": true
+              "removed": false
             },
             {
               "id": "atualizado_em",
@@ -515,6 +518,16 @@
               "defaultMatch": false,
               "display": true,
               "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "protocolo",
+              "displayName": "protocolo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
               "readOnly": false,
               "removed": false
             }
@@ -527,129 +540,8 @@
       "type": "n8n-nodes-base.dataTable",
       "typeVersion": 1.1,
       "position": [
-        1488,
-        304
-      ],
-      "id": "6a84ecfc-2e32-414d-a4ab-a13bff6976f1",
-      "name": "avaliando_resposta -> finalizado"
-    },
-    {
-      "parameters": {
-        "operation": "update",
-        "dataTableId": {
-          "__rl": true,
-          "value": "J0GKoUppbfg3aNYU",
-          "mode": "list",
-          "cachedResultName": "conversas",
-          "cachedResultUrl": "/projects/qEYI0dDuW3QzakRC/datatables/J0GKoUppbfg3aNYU"
-        },
-        "filters": {
-          "conditions": [
-            {
-              "keyName": "telefone",
-              "keyValue": "={{ $json.telefone }}"
-            }
-          ]
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "atualizado_em": "={{ $now.toISO() }}",
-            "etapa": "finalizado"
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "telefone",
-              "displayName": "telefone",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "etapa",
-              "displayName": "etapa",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": false
-            },
-            {
-              "id": "nome",
-              "displayName": "nome",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "email",
-              "displayName": "email",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "celular",
-              "displayName": "celular",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "descricao",
-              "displayName": "descricao",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "tentativas",
-              "displayName": "tentativas",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "number",
-              "readOnly": false,
-              "removed": true
-            },
-            {
-              "id": "atualizado_em",
-              "displayName": "atualizado_em",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "dateTime",
-              "readOnly": false,
-              "removed": false
-            }
-          ],
-          "attemptToConvertTypes": false,
-          "convertFieldsToString": false
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.dataTable",
-      "typeVersion": 1.1,
-      "position": [
-        1488,
-        464
+        992,
+        592
       ],
       "id": "8f39ab09-5a62-4729-910c-6148957efc7c",
       "name": "finalizado -> finalizado"
@@ -1312,7 +1204,7 @@
     },
     {
       "parameters": {
-        "jsCode": "let resposta = '';\n\n// 0. Tenta pegar o resultado da busca de solução (Commit 2)\ntry {\n  const saidaBusca = $('Code: Resultado Busca').first();\n  if (saidaBusca && saidaBusca.json.resposta) {\n    resposta = saidaBusca.json.resposta;\n  }\n} catch (erro) {}\n\n// 1. Tenta pegar a resposta da etapa \"descrevendo_ocorrencia\"\ntry {\n  const saidaDescricao = $('Code: Etapa Descrição').first();\n  if (saidaDescricao && saidaDescricao.json.resposta) {\n    resposta = saidaDescricao.json.resposta;\n  }\n} catch (erro) {\n  // Este ramo não foi executado nesta rodada\n}\n\n// 2. Se ainda não achou, tenta pegar da etapa \"confirmando\"\nif (!resposta) {\n  try {\n    const saidaConfirmar = $('Code: Etapa Confirmar').first();\n    if (saidaConfirmar && saidaConfirmar.json.resposta) {\n      resposta = saidaConfirmar.json.resposta;\n    }\n  } catch (erro) {\n    // Este ramo não foi executado nesta rodada\n  }\n}\n\n// 3. Se ainda não achou, tenta pegar da etapa \"coletando_dados\"\nif (!resposta) {\n  try {\n    const saidaColeta = $('Code: Valida e Responde').first();\n    if (saidaColeta && saidaColeta.json.mensagemResposta) {\n      resposta = saidaColeta.json.mensagemResposta;\n    }\n  } catch (erro) {\n    // Este ramo não foi executado nesta rodada\n  }\n}\n\n// 4. Fallback: etapas que ainda usam resposta provisória (buscando_solucao, etc.)\nif (!resposta) {\n  try {\n    const saidaSwitch = $('Verifica etapa').first();\n    if (saidaSwitch && saidaSwitch.json.etapa) {\n      resposta = `Estava na etapa ${saidaSwitch.json.etapa} e avancei para a próxima.`;\n    }\n  } catch (erro) {\n    // O Switch não foi executado\n  }\n}\n\n// 5. Retorna sempre um objeto padronizado com o campo \"resposta\"\nreturn [\n  {\n    json: {\n      resposta: resposta || 'Mensagem processada.'\n    }\n  }\n];"
+        "jsCode": "let resposta = '';\n\n// 0.1 Comando reiniciar\ntry {\n  const saidaReiniciar = $('Code: Reiniciado').first();\n  if (saidaReiniciar && saidaReiniciar.json.resposta) {\n    resposta = saidaReiniciar.json.resposta;\n  }\n} catch (erro) {}\n\n// 0.2 Etapa avaliando_resposta (quando não disparou nova busca)\nif (!resposta) {\n  try {\n    const saidaAvaliar = $('Code: Etapa Avaliar').first();\n    if (saidaAvaliar && saidaAvaliar.json.resposta) {\n      resposta = saidaAvaliar.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 0.3 Resultado da busca no Stack Exchange\nif (!resposta) {\n  try {\n    const saidaBusca = $('Code: Resultado Busca').first();\n    if (saidaBusca && saidaBusca.json.resposta) {\n      resposta = saidaBusca.json.resposta;\n    }\n  } catch (erro) {}\n}\n\n// 1. Tenta pegar a resposta da etapa \"descrevendo_ocorrencia\"\ntry {\n  const saidaDescricao = $('Code: Etapa Descrição').first();\n  if (saidaDescricao && saidaDescricao.json.resposta) {\n    resposta = saidaDescricao.json.resposta;\n  }\n} catch (erro) {\n  // Este ramo não foi executado nesta rodada\n}\n\n// 2. Se ainda não achou, tenta pegar da etapa \"confirmando\"\nif (!resposta) {\n  try {\n    const saidaConfirmar = $('Code: Etapa Confirmar').first();\n    if (saidaConfirmar && saidaConfirmar.json.resposta) {\n      resposta = saidaConfirmar.json.resposta;\n    }\n  } catch (erro) {\n    // Este ramo não foi executado nesta rodada\n  }\n}\n\n// 3. Se ainda não achou, tenta pegar da etapa \"coletando_dados\"\nif (!resposta) {\n  try {\n    const saidaColeta = $('Code: Valida e Responde').first();\n    if (saidaColeta && saidaColeta.json.mensagemResposta) {\n      resposta = saidaColeta.json.mensagemResposta;\n    }\n  } catch (erro) {\n    // Este ramo não foi executado nesta rodada\n  }\n}\n\n// 4. Fallback: etapas que ainda usam resposta provisória (buscando_solucao, etc.)\nif (!resposta) {\n  try {\n    const saidaSwitch = $('Verifica etapa').first();\n    if (saidaSwitch && saidaSwitch.json.etapa) {\n      resposta = `Estava na etapa ${saidaSwitch.json.etapa} e avancei para a próxima.`;\n    }\n  } catch (erro) {\n    // O Switch não foi executado\n  }\n}\n\n// 5. Retorna sempre um objeto padronizado com o campo \"resposta\"\nreturn [\n  {\n    json: {\n      resposta: resposta || 'Mensagem processada.'\n    }\n  }\n];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1427,7 +1319,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// 1. Pega dados atuais da tabela (de 'Verifica etapa' se já existia, ou de 'Insert row' se é novo)\n/** @type {any} */\nlet registroAtual = {};\nlet primeiraMensagem = false;\n\ntry {\n  registroAtual = $('Verifica etapa').first().json;\n} catch (e) {\n  registroAtual = $('cadastro -> coletando_dados').first().json;\n  primeiraMensagem = true;\n}\n\nconst itemEntrada = $input.first().json || {};\nconst respostaBruta = itemEntrada.text || itemEntrada.output || '{}';\n\n// 2. Limpa blocos de markdown caso o modelo ignore o prompt\nconst textoLimpo = String(respostaBruta)\n  .replace(/```json/gi, '')\n  .replace(/```/g, '')\n  .trim();\n\n/** @type {any} */\nlet extraido = { nome: null, email: null, celular: null };\ntry {\n  const parsed = JSON.parse(textoLimpo);\n  if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {\n    extraido = parsed;\n  }\n} catch (e) {\n  // Mantém valores nulos se o JSON for inválido ou a IA falhar\n}\n\n// 3. Regex simples para validação e formatação do nome\nconst regexEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst emailValido = (typeof extraido.email === 'string' && regexEmail.test(extraido.email.trim()))\n  ? extraido.email.trim().toLowerCase()\n  : null;\n\nconst celularNumeros = (typeof extraido.celular === 'string' || typeof extraido.celular === 'number')\n  ? String(extraido.celular).replace(/\\D/g, '')\n  : '';\nconst celularValido = (celularNumeros.length >= 10 && celularNumeros.length <= 13)\n  ? celularNumeros\n  : null;\n\nconst nomeBruto = typeof extraido.nome === 'string' ? extraido.nome.trim() : '';\nconst nomeFormatado = nomeBruto\n  .toLowerCase()\n  .replace(/(?:^|\\s)\\S/g, (letra) => letra.toUpperCase())\n  .replace(/\\b(Da|De|Do|Das|Dos|E)\\b/g, (prep) => prep.toLowerCase());\nconst nomeValido = nomeFormatado.length >= 2 ? nomeFormatado : null;\n\n// 4. Mescla: só atualiza se a IA extraiu algo válido; caso contrário mantém o da tabela\nconst nomeFinal = nomeValido || registroAtual.nome || null;\nconst emailFinal = emailValido || registroAtual.email || null;\nconst celularFinal = celularValido || registroAtual.celular || null;\n\n// 5. Verifica o que ainda falta\nconst faltando = [];\nif (!nomeFinal) faltando.push('seu nome completo');\nif (!emailFinal) faltando.push('seu e-mail');\nif (!celularFinal) faltando.push('seu número de celular com DDD');\n\nconst completo = faltando.length === 0;\n\n// 6. Monta resposta inteligente (com saudação na 1ª mensagem e resumo ao concluir)\nconst saudacao = primeiraMensagem ? 'Olá! Seja bem-vindo ao suporte. ' : '';\nconst dicaAudio = primeiraMensagem ? ' (se preferir, você também pode enviar por áudio)' : '';\n\nconst mensagemResposta = completo\n  ? `${saudacao}Cadastro concluído! Registrei:\\n• Nome: ${nomeFinal}\\n• E-mail: ${emailFinal}\\n• Celular: ${celularFinal}\\n\\n(Se algum dado estiver errado, responda CORRIGIR DADOS).\\n\\nAgora, por favor, descreva qual é a sua ocorrência ou problema (por texto ou áudio).`\n  : `${saudacao}Para continuarmos, preciso que me informe: ${faltando.join(', ')}${dicaAudio}.`;\n\nreturn [{\n  json: {\n    telefone: registroAtual.telefone || $('Normalizar entrada').first().json.telefone,\n    nome: nomeFinal,\n    email: emailFinal,\n    celular: celularFinal,\n    completo,\n    mensagemResposta\n  }\n}];"
+        "jsCode": "// 1. Pega dados atuais da tabela ('Get row(s)' se já existia, ou 'cadastro -> coletando_dados' se é novo)\n/** @type {any} */\nlet registroAtual = {};\nlet primeiraMensagem = false;\n\nconst linhaExistente = $('Get row(s)').first()?.json;\n\nif (linhaExistente && linhaExistente.telefone) {\n  registroAtual = linhaExistente;\n  // Se estava finalizado e reabriu agora, trata como início de novo atendimento\n  if (linhaExistente.etapa === 'finalizado') {\n    primeiraMensagem = true;\n  }\n} else {\n  registroAtual = $('cadastro -> coletando_dados').first().json;\n  primeiraMensagem = true;\n}\n\nconst itemEntrada = $input.first().json || {};\nconst respostaBruta = itemEntrada.text || itemEntrada.output || '{}';\n\n// 2. Limpa blocos de markdown caso o modelo ignore o prompt\nconst textoLimpo = String(respostaBruta)\n  .replace(/```json/gi, '')\n  .replace(/```/g, '')\n  .trim();\n\n/** @type {any} */\nlet extraido = { nome: null, email: null, celular: null };\ntry {\n  const parsed = JSON.parse(textoLimpo);\n  if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {\n    extraido = parsed;\n  }\n} catch (e) {\n  // Mantém valores nulos se o JSON for inválido ou a IA falhar\n}\n\n// 3. Regex simples para validação e formatação do nome\nconst regexEmail = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\nconst emailValido = (typeof extraido.email === 'string' && regexEmail.test(extraido.email.trim()))\n  ? extraido.email.trim().toLowerCase()\n  : null;\n\nconst celularNumeros = (typeof extraido.celular === 'string' || typeof extraido.celular === 'number')\n  ? String(extraido.celular).replace(/\\D/g, '')\n  : '';\nconst celularValido = (celularNumeros.length >= 10 && celularNumeros.length <= 13)\n  ? celularNumeros\n  : null;\n\nconst nomeBruto = typeof extraido.nome === 'string' ? extraido.nome.trim() : '';\nconst nomeFormatado = nomeBruto\n  .toLowerCase()\n  .replace(/(?:^|\\s)\\S/g, (letra) => letra.toUpperCase())\n  .replace(/\\b(Da|De|Do|Das|Dos|E)\\b/g, (prep) => prep.toLowerCase());\nconst nomeValido = nomeFormatado.length >= 2 ? nomeFormatado : null;\n\n// 4. Mescla: só atualiza se a IA extraiu algo válido; caso contrário mantém o da tabela\nconst nomeFinal = nomeValido || registroAtual.nome || null;\nconst emailFinal = emailValido || registroAtual.email || null;\nconst celularFinal = celularValido || registroAtual.celular || null;\n\n// 5. Verifica o que ainda falta\nconst faltando = [];\nif (!nomeFinal) faltando.push('seu nome completo');\nif (!emailFinal) faltando.push('seu e-mail');\nif (!celularFinal) faltando.push('seu número de celular com DDD');\n\nconst completo = faltando.length === 0;\n\n// 6. Monta resposta inteligente (com saudação na 1ª mensagem e resumo ao concluir)\nconst saudacao = primeiraMensagem ? 'Olá! Seja bem-vindo ao suporte. ' : '';\nconst dicaAudio = primeiraMensagem ? ' (se preferir, você também pode enviar por áudio)' : '';\n\nconst mensagemResposta = completo\n  ? `${saudacao}Cadastro concluído! Registrei:\\n• Nome: ${nomeFinal}\\n• E-mail: ${emailFinal}\\n• Celular: ${celularFinal}\\n\\n(Se algum dado estiver errado, responda CORRIGIR DADOS).\\n\\nAgora, por favor, descreva qual é a sua ocorrência ou problema (por texto ou áudio).`\n  : `${saudacao}Para continuarmos, preciso que me informe: ${faltando.join(', ')}${dicaAudio}.`;\n\nreturn [{\n  json: {\n    telefone: registroAtual.telefone || $('Normalizar entrada').first().json.telefone,\n    nome: nomeFinal,\n    email: emailFinal,\n    celular: celularFinal,\n    completo,\n    mensagemResposta\n  }\n}];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1881,7 +1773,8 @@
           "id": "sQaEvCl3ZHTxHUBf",
           "name": "Header Auth account"
         }
-      }
+      },
+      "onError": "continueRegularOutput"
     },
     {
       "parameters": {
@@ -1920,11 +1813,11 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "={{ $('Code: Etapa Confirmar').first().json.descricao }}",
+        "text": "={{ ($('Code: Etapa Confirmar').isExecuted ? $('Code: Etapa Confirmar').first().json.descricao : $('Code: Etapa Avaliar').first().json.descricao) || 'erro sistema ti' }}\n",
         "messages": {
           "messageValues": [
             {
-              "message": "Você é um especialista em suporte de TI. Converta o problema relatado pelo usuário em uma consulta de busca curta em inglês (3 a 6 palavras-chave técnicas) para pesquisar no Stack Overflow / Super User. Retorne APENAS as palavras-chave em inglês, sem aspas, sem pontuação e sem explicações. Exemplo: \"mysql access denied root docker\" ou \"windows blue screen memory error\"."
+              "message": "=Você é um especialista em suporte de TI. Converta o problema relatado pelo usuário em uma consulta de busca curta em inglês (3 a 6 palavras-chave técnicas) para pesquisar no Stack Overflow / Super User. Retorne APENAS as palavras-chave em inglês, sem aspas, sem pontuação e sem explicações. Exemplo: \"mysql access denied root docker\" ou \"windows blue screen memory error\".\n\nProblema: {{ $('Verifica etapa').first().json.descricao }} (Tentativa de busca número {{ $('Verifica etapa').first().json.tentativas || 0 }}: se for maior que 0, gere palavras-chave diferentes e mais amplas em inglês)."
             }
           ]
         },
@@ -1975,16 +1868,12 @@
               "value": "relevance"
             },
             {
-              "name": "accepted",
-              "value": "true"
-            },
-            {
               "name": "site",
               "value": "stackoverflow"
             },
             {
               "name": "q",
-              "value": "={{ ($json.text || $json.output || $('Code: Etapa Confirmar').first().json.descricao).trim() }}"
+              "value": "={{ ($json.text || $json.output || ($('Code: Etapa Confirmar').isExecuted ? $('Code: Etapa Confirmar').first().json.descricao : $('Code: Etapa Avaliar').first().json.descricao)).trim() }}\n"
             }
           ]
         },
@@ -2016,11 +1905,11 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Problema do usuário: {{ $('Code: Etapa Confirmar').first().json.descricao }}\n\nResultados encontrados na base pública:\n{{ $json.contextoTexto }}\n",
+        "text": "=Problema do usuário: {{ ($('Code: Etapa Confirmar').isExecuted ? $('Code: Etapa Confirmar').first().json.descricao : $('Code: Etapa Avaliar').first().json.descricao) || 'Problema técnico' }}\n\nResultados encontrados na base pública:\n{{ $json.contextoTexto }}\n",
         "messages": {
           "messageValues": [
             {
-              "message": "Você é um assistente de suporte técnico prestativo. Com base exclusivamente nos resultados encontrados na base pública acima, explique em português simples e objetivo as possíveis causas e passos para resolver o problema do usuário. Regras: - Se não houver resultados válidos ou se eles não tiverem relação com o problema, responda exatamente: SEM_RESULTADOS - Caso haja resultados úteis, resuma os 2 ou 3 melhores pontos de forma clara (sem jargões excessivos) e cite os links exatos fornecidos. - Não invente links nem soluções fora do contexto fornecido."
+              "message": "Você é um assistente de suporte técnico prestativo. O usuário relatou um problema de TI e encontramos tópicos relacionados no Stack Overflow.  Regras: - Se a lista de resultados estiver completamente vazia ou totalmente fora da área de tecnologia, responda exatamente: SEM_RESULTADOS - Sempre que houver pelo menos 1 tópico relacionado ao tema (mesmo que apenas pelo título e tags), explique em português simples e objetivo as possíveis causas e passos práticos para resolver o problema do usuário, indicando os links exatos fornecidos como referência. - Cite no máximo 2 ou 3 links exatos da lista fornecida. Nunca invente URLs."
             }
           ]
         },
@@ -2068,6 +1957,262 @@
       ],
       "id": "335aac83-bb3e-441f-a04d-6344513a7b34",
       "name": "Code: Resultado Busca"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "9bb829ec-ba98-4e69-aa14-a2b71b077825",
+              "leftValue": "={{ ($json.texto || '').trim().toLowerCase() }}",
+              "rightValue": "reiniciar",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        96,
+        384
+      ],
+      "id": "c752e4e9-08fe-4f24-8936-1e22735a3d5d",
+      "name": "Reiniciar?"
+    },
+    {
+      "parameters": {
+        "operation": "deleteRows",
+        "dataTableId": {
+          "__rl": true,
+          "value": "J0GKoUppbfg3aNYU",
+          "mode": "list",
+          "cachedResultName": "conversas",
+          "cachedResultUrl": "/projects/qEYI0dDuW3QzakRC/datatables/J0GKoUppbfg3aNYU"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telefone",
+              "keyValue": "={{ $('Code: Texto final').first().json.telefone }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        320,
+        288
+      ],
+      "id": "ff2a4006-96ee-4f1f-8c63-47bd6a3442da",
+      "name": "Delete row(s)",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    resposta: 'Atendimento reiniciado com sucesso! Envie qualquer mensagem para começarmos um novo cadastro.'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        544,
+        288
+      ],
+      "id": "17e382e3-e2bc-44af-99b5-1164dd404ffa",
+      "name": "Code: Reiniciado"
+    },
+    {
+      "parameters": {
+        "jsCode": "const registro = $('Verifica etapa').first().json;\nconst textoOriginal = ($('Code: Texto final').first().json.texto || '').trim();\nconst tentativasAtuais = Number(registro.tentativas || 0);\n\nconst normalizado = textoOriginal\n  .toLowerCase()\n  .normalize('NFD')\n  .replace(/[\\u0300-\\u036f]/g, '')\n  .replace(/[^\\w\\s]/g, '')\n  .trim();\n\nconst listaSim = ['sim', 's', 'si', 'yes', 'compreendido', 'entendi', 'resolveu', 'ajudou', 'ok', 'perfeito', 'obrigado'];\nconst listaNao = ['nao', 'n', 'no', 'ainda nao', 'nao entendi', 'nao resolveu', 'outro', 'outra'];\n\n// 1. Usuário compreendeu / resolveu -> Encerra atendimento\nif (listaSim.includes(normalizado)) {\n  return [{\n    json: {\n      acao: 'finalizar',\n      telefone: registro.telefone,\n      etapa: 'finalizado',\n      tentativas: 0,\n      resposta: `Que ótimo que ajudou, ${registro.nome}! Seu chamado segue registrado sob o protocolo ${registro.protocolo} para acompanhamento da equipe, se necessário. Atendimento finalizado. Quando precisar, é só mandar uma nova mensagem!`\n    }\n  }];\n}\n\n// 2. Usuário NÃO compreendeu -> Tenta nova busca (até 2 novas tentativas)\nif (listaNao.includes(normalizado)) {\n  const novasTentativas = tentativasAtuais + 1;\n\n  if (novasTentativas <= 2) {\n    return [{\n      json: {\n        acao: 'nova_busca',\n        telefone: registro.telefone,\n        etapa: 'avaliando_resposta',\n        tentativas: novasTentativas,\n        descricao: registro.descricao,\n        feedbackUsuario: textoOriginal,\n        tentativaBusca: novasTentativas,\n        resposta: ''\n      }\n    }];\n  }\n\n  // Esgotou as 2 novas buscas -> Transfere para atendimento humano\n  return [{\n    json: {\n      acao: 'humano',\n      telefone: registro.telefone,\n      etapa: 'finalizado',\n      tentativas: 0,\n      resposta: `Entendi! Como já tentamos diferentes abordagens por aqui, vou manter seu chamado (${registro.protocolo}) em prioridade para que um especialista humano assuma o atendimento e te ajude diretamente.`\n    }\n  }];\n}\n\n// 3. Resposta fora de Sim/Não -> Pergunta novamente sem alterar tentativa de busca\nreturn [{\n  json: {\n    acao: 'repetir_pergunta',\n    telefone: registro.telefone,\n    etapa: 'avaliando_resposta',\n    tentativas: tentativasAtuais,\n    resposta: 'Por favor, responda apenas SIM se a orientação ficou compreendida ou NÃO se precisar que eu busque outra abordagem.'\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1472,
+        544
+      ],
+      "id": "24922308-5bb2-496e-8a6c-322fae11bd5c",
+      "name": "Code: Etapa Avaliar"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "dataTableId": {
+          "__rl": true,
+          "value": "J0GKoUppbfg3aNYU",
+          "mode": "list",
+          "cachedResultName": "conversas",
+          "cachedResultUrl": "/projects/qEYI0dDuW3QzakRC/datatables/J0GKoUppbfg3aNYU"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telefone",
+              "keyValue": "={{ $json.telefone }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "etapa": "={{ $json.etapa }}",
+            "tentativas": "={{ $json.tentativas }}",
+            "atualizado_em": "={{ $now.toISO() }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "telefone",
+              "displayName": "telefone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "etapa",
+              "displayName": "etapa",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "nome",
+              "displayName": "nome",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "celular",
+              "displayName": "celular",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "descricao",
+              "displayName": "descricao",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            },
+            {
+              "id": "tentativas",
+              "displayName": "tentativas",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "atualizado_em",
+              "displayName": "atualizado_em",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "protocolo",
+              "displayName": "protocolo",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1696,
+        544
+      ],
+      "id": "22e93b8b-5e07-4061-a6d1-85dd53cdc6b8",
+      "name": "Update row(s)2"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "id": "6c716869-0e65-41e6-a120-507b0a89900e",
+              "leftValue": "={{ $('Code: Etapa Avaliar').first().json.acao }}",
+              "rightValue": "nova_busca",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        1920,
+        544
+      ],
+      "id": "6d410034-f222-4aed-bbcb-110b0c1b036a",
+      "name": "Nova busca?"
     }
   ],
   "pinData": {},
@@ -2127,22 +2272,11 @@
         ]
       ]
     },
-    "avaliando_resposta -> finalizado": {
-      "main": [
-        [
-          {
-            "node": "Montar Resposta",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "finalizado -> finalizado": {
       "main": [
         [
           {
-            "node": "Montar Resposta",
+            "node": "Basic LLM Chain",
             "type": "main",
             "index": 0
           }
@@ -2181,7 +2315,7 @@
         ],
         [
           {
-            "node": "avaliando_resposta -> finalizado",
+            "node": "Code: Etapa Avaliar",
             "type": "main",
             "index": 0
           }
@@ -2409,7 +2543,7 @@
       "main": [
         [
           {
-            "node": "Get row(s)",
+            "node": "Reiniciar?",
             "type": "main",
             "index": 0
           }
@@ -2461,6 +2595,13 @@
         [
           {
             "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Basic LLM Chain1",
             "type": "main",
             "index": 0
           }
@@ -2565,6 +2706,86 @@
           }
         ]
       ]
+    },
+    "Reiniciar?": {
+      "main": [
+        [
+          {
+            "node": "Delete row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get row(s)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete row(s)": {
+      "main": [
+        [
+          {
+            "node": "Code: Reiniciado",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Reiniciado": {
+      "main": [
+        [
+          {
+            "node": "Montar Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code: Etapa Avaliar": {
+      "main": [
+        [
+          {
+            "node": "Update row(s)2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row(s)2": {
+      "main": [
+        [
+          {
+            "node": "Nova busca?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Nova busca?": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Montar Resposta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -2572,7 +2793,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "cf48e1d8-cd93-47c2-8f51-a4efe9c7450f",
+  "versionId": "b784aa51-30be-4ed7-8799-2506c64e55d7",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "bf7c506b82fc00b913b1a1ed84b6a4ee907e1beec5ef639cf9f7adb630ffc9cc"
